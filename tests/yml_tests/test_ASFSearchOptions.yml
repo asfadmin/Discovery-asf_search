@@ -63,6 +63,18 @@ tests:
     output: { tuple: [123.5, 125.5] }
     error: null
 
+- test-validators parse_int_or_range_list range object:
+    validator: parse_int_or_range_list
+    input: { range: [500, 512] }
+    output: [{ tuple: [500, 512] }]
+    error: null
+
+- test-validators parse_int_or_range_list validated range:
+    validator: parse_int_or_range_list
+    input: [{ tuple: [500, 512] }]
+    output: [{ tuple: [500, 512] }]
+    error: null
+
 - test-validators parse_string_list strings:
     validator: parse_string_list
     input: ['asf', 'nasa']

@@ -192,7 +192,7 @@ def parse_number_or_range(value: Union[List, Tuple[number, number], range], h):
             return parse_range(value, h)
         if isinstance(value, range):
             if value.step == 1:
-                return [value.start, value.stop]
+                return parse_range((value.start, value.stop), h)
 
         return h(value)
 

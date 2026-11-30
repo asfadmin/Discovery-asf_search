@@ -643,6 +643,10 @@ def safe_load_tuple(param):
     if isinstance(param, Dict):
         if "tuple" in param.keys():
             param = tuple(param["tuple"])
+        elif "range" in param.keys():
+            param = range(*param["range"])
+    elif isinstance(param, list):
+        param = [safe_load_tuple(item) for item in param]
 
     return param
 
