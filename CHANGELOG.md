@@ -25,6 +25,12 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 -
 
 -->
+## [v14.1.2](https://github.com/asfadmin/Discovery-asf_search/compare/v14.1.1...v14.1.2)
+
+### Fixed
+- Fixed `ValueError` when searching with a `range` object, e.g. `asf.search(frame=range(500, 512))`
+
+---
 ## [v14.1.1](https://github.com/asfadmin/Discovery-asf_search/compare/v14.1.0...v14.1.1)
 
 ### Fixed
