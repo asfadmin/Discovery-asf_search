@@ -286,7 +286,9 @@ class JSONLiteStreamArray(list):
 
             if result["sizeMB"] is None:
                 result["sizeMB"] = float(p["bytes"]) / _MB
-                pass
+
+        elif p.get("platform") == "ALOS-2":
+            result["sizeMB"] = float(p["bytes"]) / _MB
 
         result["collectionName"] = p.get("collectionName")
         result["conceptID"] = p.get("conceptID")
