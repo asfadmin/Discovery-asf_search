@@ -288,6 +288,7 @@ class JSONLiteStreamArray(list):
                 result["sizeMB"] = float(p["bytes"]) / _MB
 
         elif p.get("platform") == "ALOS-2":
+            result["s3Urls"] = p.get("s3Urls", [])
             result["sizeMB"] = float(p["bytes"]) / _MB
 
         result["collectionName"] = p.get("collectionName")

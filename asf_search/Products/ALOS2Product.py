@@ -48,10 +48,12 @@ class ALOS2Product(ASFStackableProduct):
 
     def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
-        self.properties.pop('md5sum')
-        self.properties.pop('granuleType')
-        self.properties.pop('processingLevel')
-        
+        self.properties.pop("md5sum")
+        self.properties.pop("granuleType")
+        self.properties.pop("processingLevel")
+
+        self.properties["s3Urls"] = self._get_s3_uris()
+
         self.baseline = self.get_baseline_calc_properties()
 
     def get_baseline_calc_properties(self) -> Dict:
