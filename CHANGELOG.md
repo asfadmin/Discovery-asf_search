@@ -25,6 +25,13 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 -
 
 -->
+## [v14.1.3](https://github.com/asfadmin/Discovery-asf_search/compare/v14.1.2...v14.1.3)
+
+### Fixed
+- Fixed `sizeMB` outputs for jsonlite for `ALOS-2`
+- Add s3 uris to ALOS-2 properties dict
+
+---
 ## [v14.1.2](https://github.com/asfadmin/Discovery-asf_search/compare/v14.1.1...v14.1.2)
 
 ### Fixed

@@ -1,9 +1,8 @@
 from copy import copy
-from typing import Dict, Union
 
 from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
 from asf_search.CMR.translate import try_parse_float, try_parse_int, try_round_float
-from asf_search.constants import PRODUCT_TYPE
+
 
 class ALOS2Product(ASFStackableProduct):
     """
@@ -46,15 +45,17 @@ class ALOS2Product(ASFStackableProduct):
     baseline_type = ASFStackableProduct.BaselineCalcType.CALCULATED
 
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
-        self.properties.pop('md5sum')
-        self.properties.pop('granuleType')
-        self.properties.pop('processingLevel')
-        
+        self.properties.pop("md5sum")
+        self.properties.pop("granuleType")
+        self.properties.pop("processingLevel")
+
+        self.properties["s3Urls"] = self._get_s3_uris()
+
         self.baseline = self.get_baseline_calc_properties()
 
-    def get_baseline_calc_properties(self) -> Dict:
+    def get_baseline_calc_properties(self) -> dict:
         """
         :returns properties required for SLC baseline stack calculations
         """
@@ -84,7 +85,7 @@ class ALOS2Product(ASFStackableProduct):
 
         return stack_opts
 
-    def get_state_vectors(self) -> Dict:
+    def get_state_vectors(self) -> dict:
         """
         Used in spatio-temporal perpendicular baseline calculations for non-pre-calculated stacks
 

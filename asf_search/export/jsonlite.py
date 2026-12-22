@@ -2,13 +2,13 @@ import inspect
 import json
 import re
 from types import GeneratorType
-from typing import Tuple
+
 from shapely.geometry import shape
 from shapely.ops import transform
 
 from asf_search import ASF_LOGGER
-from asf_search.export.export_translators import ASFSearchResults_to_properties_list
 from asf_search.constants import PRODUCT_TYPE
+from asf_search.export.export_translators import ASFSearchResults_to_properties_list
 
 _MB = 1048576
 
@@ -52,7 +52,7 @@ def unwrap_shape(x, y, z=None):
     return tuple([x, y])
 
 
-def get_wkts(geometry) -> Tuple[str, str]:
+def get_wkts(geometry) -> tuple[str, str]:
     wrapped = shape(geometry)
 
     min_lon, max_lon = (wrapped.bounds[0], wrapped.bounds[2])
@@ -219,7 +219,7 @@ class JSONLiteStreamArray(list):
             "pgeVersion": p.get("pgeVersion"),
         }
 
-        for key in result.keys():
+        for key in result:
             if result[key] in ["NA", "NULL"]:
                 result[key] = None
 
@@ -286,7 +286,10 @@ class JSONLiteStreamArray(list):
 
             if result["sizeMB"] is None:
                 result["sizeMB"] = float(p["bytes"]) / _MB
-                pass
+
+        elif p.get("platform") == "ALOS-2":
+            result["s3Urls"] = p.get("s3Urls", [])
+            result["sizeMB"] = float(p["bytes"]) / _MB
 
         result["collectionName"] = p.get("collectionName")
         result["conceptID"] = p.get("conceptID")
