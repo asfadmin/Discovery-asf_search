@@ -134,20 +134,20 @@ def check_csv(results: ASFSearchResults, expected_str: str):
                 try:
                     expected_value = float(expected_dict[key])
                     actual_value = float(actual_dict[key])
-                    assert (
-                        expected_value == actual_value
-                    ), f"expected '{expected_dict[key]}' for key '{key}', got '{actual_dict[key]}'"
+                    assert expected_value == actual_value, (
+                        f"expected '{expected_dict[key]}' for key '{key}', got '{actual_dict[key]}'"
+                    )
                 except ValueError:
                     try:
                         expected_date = try_parse_date(expected_dict[key])
                         actual_date = try_parse_date(actual_dict[key])
-                        assert (
-                            expected_date == actual_date
-                        ), f"Expected date '{expected_date}' for key '{key}', got '{actual_date}'"
+                        assert expected_date == actual_date, (
+                            f"Expected date '{expected_date}' for key '{key}', got '{actual_date}'"
+                        )
                     except ValueError:
-                        assert (
-                            expected_dict[key] == actual_dict[key]
-                        ), f"expected '{expected_dict[key]}' for key '{key}', got '{actual_dict[key]}'"
+                        assert expected_dict[key] == actual_dict[key], (
+                            f"expected '{expected_dict[key]}' for key '{key}', got '{actual_dict[key]}'"
+                        )
 
 
 def check_jsonLite(results: ASFSearchResults, expected_str: str, output_type: str):
@@ -218,7 +218,7 @@ def run_test_ASFSearchResults_intersection(wkt: str):
             results = asf.geo_search(intersectsWith=wkt, platform=platform, maxResults=250)
         except ASFSearchError as exc:
             asf.constants.INTERNAL.CMR_TIMEOUT = 30
-            if str(exc).startswith("Connection Error (Timeout):"):
+            if str(exc).startswith('Connection Error (Timeout):'):
                 ASF_LOGGER.warning('CMR timeout while running intersection test')
                 continue
             else:
@@ -238,4 +238,6 @@ def run_test_ASFSearchResults_intersection(wkt: str):
                     overlap_check(product_geom_wrapped, wrapped)
                     # or overlap_check(product_geom_wrapped, original_shape)
                     or overlap_check(product_geom_unwrapped, original_shape)
-                ), f"OVERLAP FAIL: {product.properties['sceneName']}, {product.geometry} \nproduct: {product_geom_wrapped.wkt} \naoi: {wrapped.wkt}"
+                ), (
+                    f'OVERLAP FAIL: {product.properties["sceneName"]}, {product.geometry} \nproduct: {product_geom_wrapped.wkt} \naoi: {wrapped.wkt}'
+                )

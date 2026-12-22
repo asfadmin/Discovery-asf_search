@@ -60,7 +60,6 @@ def stack_from_product(
 
     _post_process_stack(stack, warnings, is_complete)
 
-
     return stack
 
 
@@ -98,7 +97,7 @@ def stack_from_id(
             reference = None
         else:
             reference = reference_results[0]
-        
+
         stack, warnings = get_baseline_from_stack(reference=reference, stack=reference_results)
         _post_process_stack(stack, warnings, reference_results.searchComplete)
 
@@ -154,6 +153,7 @@ def _cast_to_subclass(product: ASFProduct, subclass: Type[ASFProduct]) -> ASFPro
         raise ValueError(f'Unable to use provided subclass {type(subclass)}, \nError Message: {e}')
 
     raise ValueError(f'Expected ASFProduct subclass constructor, got {type(subclass)}')
+
 
 def _post_process_stack(stack: ASFSearchResults, warnings: list, is_complete: bool):
     """Marks whether the search completed gathering results, logs any warnings, and sorts stack by temporal baseline"""

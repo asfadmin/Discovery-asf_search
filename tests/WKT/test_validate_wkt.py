@@ -27,9 +27,9 @@ def run_test_validate_wkt_valid_wkt(wkt: str, validated_wkt: str):
     expected_aoi = loads(validated_wkt)
     actual_wrapped, actual_unwrapped, _ = validate_wkt(wkt)
 
-    assert actual_wrapped.equals(
-        expected_aoi
-    ), f'expected, {expected_aoi.wkt}, got {actual_wrapped.wkt}'
+    assert actual_wrapped.equals(expected_aoi), (
+        f'expected, {expected_aoi.wkt}, got {actual_wrapped.wkt}'
+    )
 
     actual_from_geom_wrapped, actual_from_geom_unwrapped, _ = validate_wkt(loads(wkt))
     assert actual_from_geom_wrapped.equals(expected_aoi)

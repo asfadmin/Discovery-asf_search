@@ -47,7 +47,9 @@ class ASFSearchResults(UserList):
     def jsonlite2(self):
         return results_to_jsonlite2(self)
 
-    def find_urls(self, extension: str = None, pattern: str = r'.*', directAccess: bool = False) -> List[str]:
+    def find_urls(
+        self, extension: str = None, pattern: str = r'.*', directAccess: bool = False
+    ) -> List[str]:
         """Returns a flat list of all https or s3 urls from all results matching an extension and/or regex pattern
         param extension: the file extension to search for. (Defaults to `None`)
             - Example: '.tiff'
@@ -58,10 +60,12 @@ class ASFSearchResults(UserList):
         urls = []
 
         for product in self:
-            urls.extend(product.find_urls(extension=extension, pattern=pattern, directAccess=directAccess))
-        
+            urls.extend(
+                product.find_urls(extension=extension, pattern=pattern, directAccess=directAccess)
+            )
+
         return sorted(list(set(urls)))
-    
+
     def __str__(self):
         return json.dumps(self.geojson(), indent=2, sort_keys=True)
 

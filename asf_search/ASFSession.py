@@ -118,7 +118,7 @@ class ASFSession(requests.Session):
         self.auth = HTTPBasicAuth(username, password)
         token = self._get_urs_access_token()
         self._set_asf_urs_cookie()
-        
+
         ASF_LOGGER.info('EDL Bearer Token retreived and asf-urs cookie sucessfully set')
         self.auth = None
         self._update_edl_token(token=token)
@@ -129,7 +129,7 @@ class ASFSession(requests.Session):
         """
         Authenticates the session using an EDL Authorization: Bearer token
 
-        Note: this does not set the asf-urs token, which is necessary for downloading certain products like SLC BURSTS 
+        Note: this does not set the asf-urs token, which is necessary for downloading certain products like SLC BURSTS
         Parameters
         ----------
         token:
@@ -160,14 +160,16 @@ class ASFSession(requests.Session):
         login_url = f'https://{self.edl_host}/api/users/find_or_create_token'
         ASF_LOGGER.info(f'Attempting to get account EDL Bearer token via "{login_url}"')
         response = self.post(login_url)
-        
+
         try:
             response.raise_for_status()
         except Exception as e:
-            raise ASFAuthenticationError(f'Failed to log in with provided credentials. Original Exception: {str(e)}')
+            raise ASFAuthenticationError(
+                f'Failed to log in with provided credentials. Original Exception: {str(e)}'
+            )
 
         token = response.json().get('access_token')
-        
+
         ASF_LOGGER.info('EDL Bearer Token retreived, using for future queries and downloads')
         return token
 
@@ -182,9 +184,13 @@ class ASFSession(requests.Session):
             response.raise_for_status()
 
             if not self._check_auth_cookies(self.cookies.get_dict()):
-                raise ASFAuthenticationError(f'Failed to find `asf-urs` cookie in response from {login_url}. Unable to perform certain searches')
+                raise ASFAuthenticationError(
+                    f'Failed to find `asf-urs` cookie in response from {login_url}. Unable to perform certain searches'
+                )
 
-            ASF_LOGGER.info(f'Authenticated {self.edl_host} against {self.asf_auth_host}, cookies set sucessfully')
+            ASF_LOGGER.info(
+                f'Authenticated {self.edl_host} against {self.asf_auth_host}, cookies set sucessfully'
+            )
         except Exception as e:
             raise ASFAuthenticationError(f'Failed to set asf-urs cookies. Original exception: {e}')
 

@@ -21,7 +21,10 @@ def search(
     beamSwath: Union[str, Sequence[str]] = None,
     campaign: Union[str, Sequence[str]] = None,
     siteDescription: Union[str, Sequence[str]] = None,
-    dataMaturity: Union[Literal['BETA', 'PROVISIONAL', 'VALIDATED'], Sequence[Literal['BETA', 'PROVISIONAL', 'VALIDATED']]] = None,
+    dataMaturity: Union[
+        Literal['BETA', 'PROVISIONAL', 'VALIDATED'],
+        Sequence[Literal['BETA', 'PROVISIONAL', 'VALIDATED']],
+    ] = None,
     maxDoppler: float = None,
     minDoppler: float = None,
     end: Union[datetime.datetime, str] = None,

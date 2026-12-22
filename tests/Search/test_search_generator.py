@@ -1,4 +1,3 @@
-
 from asf_search import ASFSearchOptions, ASFSearchResults
 from asf_search import INTERNAL
 from typing import List

@@ -345,7 +345,7 @@ def _simplify_aoi(
             f"to {_get_shape_coords_len(simplified)} with proximity threshold of {threshold}'",
         )
         return simplified, [*repairs, repair]
-    
+
     # Keep taking away points until it's under 300:
     for simplify_level in range(0, max_depth):
         simplifed = shape.simplify(tolerance=threshold * (1.5**simplify_level))

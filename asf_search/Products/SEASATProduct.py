@@ -11,7 +11,10 @@ class SEASATProduct(ASFProduct):
     _base_properties = {
         **ASFProduct._base_properties,
         'md5sum': {'path': ['AdditionalAttributes', ('Name', 'MD5SUM'), 'Values', 0]},
-        'frameNumber': {'path': ['AdditionalAttributes', ('Name', 'FRAME_NUMBER'), 'Values', 0], 'cast': try_parse_int}, # for consolidated collection
+        'frameNumber': {
+            'path': ['AdditionalAttributes', ('Name', 'FRAME_NUMBER'), 'Values', 0],
+            'cast': try_parse_int,
+        },  # for consolidated collection
         'bytes': {'path': ['DataGranule', 'ArchiveAndDistributionInformation']},
     }
 
@@ -23,15 +26,18 @@ class SEASATProduct(ASFProduct):
             for entry in self.properties['bytes']
         }
         md5sum_mapping = {
-            entry['Name']: entry['Checksum']['Value']
-            for entry in self.properties['bytes']
+            entry['Name']: entry['Checksum']['Value'] for entry in self.properties['bytes']
         }
 
         self.properties['bytes'] = bytes_mapping
         self.properties['md5sum'] = md5sum_mapping
 
         self.properties['additionalUrls'] = self._get_additional_urls()
-        self.properties['browse'] = [url for url in self._get_urls() if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')]
+        self.properties['browse'] = [
+            url
+            for url in self._get_urls()
+            if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')
+        ]
         self.properties['s3Urls'] = self._get_s3_uris()
 
         center = self.centroid()

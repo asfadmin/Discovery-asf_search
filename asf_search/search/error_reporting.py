@@ -3,7 +3,6 @@ from asf_search import INTERNAL
 import requests
 
 
-
 def report_search_error(search_options: ASFSearchOptions, message: str):
     """Reports CMR Errors automatically to ASF"""
 
@@ -36,7 +35,7 @@ def report_search_error(search_options: ASFSearchOptions, message: str):
         ASF_LOGGER.error(
             'asf-search failed to automatically report an error,'
             'if you have any questions email uso@asf.alaska.edu'
-            f"\nError Text: HTTP {response.status_code}: {response.json()['errors']}"
+            f'\nError Text: HTTP {response.status_code}: {response.json()["errors"]}'
         )
         return
     if response.status_code == 200:

@@ -1,4 +1,3 @@
-
 from copy import copy
 from typing import Dict, Optional, Type
 import warnings
@@ -44,9 +43,9 @@ class ARIAS1GUNWProduct(S1Product):
     def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         self.properties['orbit'] = [orbit['OrbitNumber'] for orbit in self.properties['orbit']]
-        
-        if self.properties.get("sceneName") is None:
-            self.properties["sceneName"] = self.properties["fileID"]
+
+        if self.properties.get('sceneName') is None:
+            self.properties['sceneName'] = self.properties['fileID']
 
         urls = self.umm_get(self.umm, 'RelatedUrls', ('Type', [('USE SERVICE API', 'URL')]), 0)
 
@@ -73,16 +72,19 @@ class ARIAS1GUNWProduct(S1Product):
         """
         return ARIAS1GUNWProduct.get_stack_opts_for_frame(self.properties['frameNumber'], opts)
 
-
     @staticmethod
-    def get_stack_opts_for_frame(frame_id: int, opts: Optional[ASFSearchOptions] = None) -> Optional[ASFSearchOptions]:
+    def get_stack_opts_for_frame(
+        frame_id: int, opts: Optional[ASFSearchOptions] = None
+    ) -> Optional[ASFSearchOptions]:
         if aria_s1_gunw is None:
-            warnings.warn("Failed to import asf-enumeration package. \
-                          Make sure it's installed in your current environment to perform stacking with the ARIAS1GUNWProduct type")
+            warnings.warn(
+                "Failed to import asf-enumeration package. \
+                          Make sure it's installed in your current environment to perform stacking with the ARIAS1GUNWProduct type"
+            )
             return None
         stack_opts = ASFSearchOptions() if opts is None else copy(opts)
         aria_frame = aria_s1_gunw.get_frame(frame_id)
-        
+
         # pulled from asf-enumeration package implementation
         stack_opts.dataset = DATASET.SENTINEL1
         stack_opts.platform = ['SA', 'SB', 'SC', 'SD']
@@ -109,8 +111,9 @@ class ARIAS1GUNWProduct(S1Product):
         self, opts: Optional[ASFSearchOptions] = None, useSubclass: Type['ASFProduct'] = None
     ) -> ASFSearchResults:
         from asf_search.baseline import get_baseline_from_stack
+
         s1_products = self.get_aria_groups_for_frame(self.properties['frameNumber'])
-        
+
         if len(s1_products) == 0:
             reference = None
         else:
@@ -146,12 +149,12 @@ class ARIAS1GUNWProduct(S1Product):
         filter products from groups that overlap the frame by < 90%"""
         if aria_s1_gunw is None:
             raise ImportError(
-            'Could not find asf-enumeration package in current python environment. '
-            '"asf-enumeration" is an optional dependency of asf-search required '
-            'for stacking with the ARIAS1GUNWProduct type. '
-            'Enable by including the appropriate pip or conda install. '
-            'Ex: `python3 -m pip install asf-search[asf-enumeration]`'
-        )
+                'Could not find asf-enumeration package in current python environment. '
+                '"asf-enumeration" is an optional dependency of asf-search required '
+                'for stacking with the ARIAS1GUNWProduct type. '
+                'Enable by including the appropriate pip or conda install. '
+                'Ex: `python3 -m pip install asf-search[asf-enumeration]`'
+            )
         aria_frame = aria_s1_gunw.get_frame(frame_id=int(frame))
         groups = aria_s1_gunw.get_acquisitions(aria_frame)
         output = []
@@ -161,7 +164,9 @@ class ARIAS1GUNWProduct(S1Product):
         for group in groups:
             if len(group.products) == 0:
                 continue
-            valid = next((product for product in group.products if product.has_baseline()), group.products[0])
+            valid = next(
+                (product for product in group.products if product.has_baseline()), group.products[0]
+            )
             output.append(valid)
 
         return ASFSearchResults(output)
