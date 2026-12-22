@@ -1,25 +1,26 @@
-import platform
-from typing import List, Optional, Union
-import requests
-from requests.utils import get_netrc_auth
-from requests.auth import HTTPBasicAuth
 import http.cookiejar
+import platform
 
-from asf_search import ASF_LOGGER, __name__ as asf_name, __version__ as asf_version
+import requests
+from requests.auth import HTTPBasicAuth
+from requests.utils import get_netrc_auth
+
+from asf_search import ASF_LOGGER
+from asf_search import __name__ as asf_name
+from asf_search import __version__ as asf_version
 from asf_search.exceptions import ASFAuthenticationError
-import warnings
 
 
 class ASFSession(requests.Session):
     def __init__(
         self,
-        edl_host: Optional[str] = None,
-        edl_client_id: Optional[str] = None,
-        asf_auth_host: Optional[str] = None,
-        cmr_host: Optional[str] = None,
-        cmr_collections: Optional[str] = None,
-        auth_domains: Optional[List[str]] = None,
-        auth_cookie_names: Optional[List[str]] = None,
+        edl_host: str | None = None,
+        edl_client_id: str | None = None,
+        asf_auth_host: str | None = None,
+        cmr_host: str | None = None,
+        cmr_collections: str | None = None,
+        auth_domains: list[str] | None = None,
+        auth_cookie_names: list[str] | None = None,
     ):
         """
         ASFSession is a subclass of `requests.Session`, and is meant to ease
@@ -165,7 +166,7 @@ class ASFSession(requests.Session):
             response.raise_for_status()
         except Exception as e:
             raise ASFAuthenticationError(
-                f'Failed to log in with provided credentials. Original Exception: {str(e)}'
+                f'Failed to log in with provided credentials. Original Exception: {e!s}'
             )
 
         token = response.json().get('access_token')
@@ -204,7 +205,7 @@ class ASFSession(requests.Session):
         from asf_search.constants import INTERNAL
 
         if self.cmr_host != INTERNAL.CMR_HOST:
-            self.headers.update({'Authorization': 'Bearer {0}'.format(token)})
+            self.headers.update({'Authorization': f'Bearer {token}'})
             legacy_auth_url = f'https://{self.cmr_host}{self.cmr_collections}'
             response = self.get(legacy_auth_url)
             self.headers.pop('Authorization')
@@ -213,11 +214,11 @@ class ASFSession(requests.Session):
         return False
 
     def _update_edl_token(self, token: str):
-        self.headers.update({'Authorization': 'Bearer {0}'.format(token)})
+        self.headers.update({'Authorization': f'Bearer {token}'})
 
     def auth_with_cookiejar(
         self,
-        cookies: Union[http.cookiejar.CookieJar, requests.cookies.RequestsCookieJar],
+        cookies: http.cookiejar.CookieJar | requests.cookies.RequestsCookieJar,
     ):
         """
         Authenticates the session using a pre-existing cookiejar
@@ -256,7 +257,7 @@ class ASFSession(requests.Session):
 
     def _check_auth_cookies(
         self,
-        cookies: Union[http.cookiejar.CookieJar, requests.cookies.RequestsCookieJar],
+        cookies: http.cookiejar.CookieJar | requests.cookies.RequestsCookieJar,
     ) -> bool:
         if isinstance(cookies, requests.cookies.RequestsCookieJar):
             cookies = dict(cookies)

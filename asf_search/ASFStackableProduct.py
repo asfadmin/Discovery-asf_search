@@ -1,7 +1,7 @@
-from enum import Enum
 import copy
-from typing import Dict, Union
-from asf_search import ASFSession, ASFProduct
+from enum import Enum
+
+from asf_search import ASFProduct, ASFSession
 from asf_search.ASFSearchOptions import ASFSearchOptions
 from asf_search.exceptions import ASFBaselineError
 
@@ -27,11 +27,11 @@ class ASFStackableProduct(ASFProduct):
     baseline_type = BaselineCalcType.PRE_CALCULATED
     """Determines how asf-search will attempt to stack products of this type."""
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         self.baseline = self.get_baseline_calc_properties()
 
-    def get_baseline_calc_properties(self) -> Dict:
+    def get_baseline_calc_properties(self) -> dict:
         insarBaseline = self.umm_cast(
             float,
             self.umm_get(
@@ -70,7 +70,7 @@ class ASFStackableProduct(ASFProduct):
         return True
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """

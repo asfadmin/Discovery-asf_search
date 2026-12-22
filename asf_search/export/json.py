@@ -2,7 +2,7 @@ import inspect
 import json
 import re
 from types import GeneratorType
-from typing import Tuple
+
 from shapely.geometry import shape
 from shapely.ops import transform
 
@@ -85,7 +85,7 @@ def results_to_json(results):
         yield p
 
 
-def get_wkts(geometry) -> Tuple[str, str]:
+def get_wkts(geometry) -> tuple[str, str]:
     wrapped = shape(geometry)
 
     min_lon, max_lon = (wrapped.bounds[0], wrapped.bounds[2])
@@ -219,15 +219,15 @@ class JsonStreamArray(list):
         wrapped, unwrapped = get_wkts(p['geometry'])
 
         result = {
-            'absoluteOrbit': p.get('orbit'),  #
+            'absoluteOrbit': p.get('orbit'),
             'beamMode': p.get('beamMode'),
-            'beamModeType': p.get('beamModeType'),  #
+            'beamModeType': p.get('beamModeType'),
             'browse': p.get('browse'),
             'centerLat': p.get('centerLat'),
             'centerLon': p.get('centerLon'),
             'collectionName': p.get('missionName'),
-            'configurationName': p.get('configurationName'),  #
-            'doppler': p.get('doppler'),  #
+            'configurationName': p.get('configurationName'),
+            'doppler': p.get('doppler'),
             'downloadUrl': p.get('url'),
             'farEndLat': p.get('farEndLat'),
             'farEndLon': p.get('farEndLon'),
@@ -251,21 +251,21 @@ class JsonStreamArray(list):
             'nearEndLat': p.get('nearEndLat'),
             'nearEndLon': p.get('nearEndLon'),
             'nearStartLat': p.get('nearStartLat'),
-            'nearStartLon': p.get('nearStartLon'),  #
+            'nearStartLon': p.get('nearStartLon'),
             'offNadirAngle': p.get('offNadirAngle'),
             'platform': p.get('platform'),
-            'pointingAngle': p.get('pointingAngle'),  #
+            'pointingAngle': p.get('pointingAngle'),
             'polarization': p.get('polarization'),
             'processingDate': p.get('processingDate'),
             'processingDescription': p.get('processingDescription'),
             'processingLevel': p.get('processingLevel'),
             'processingType': p.get('processingType'),
-            'processingTypeDisplay': p.get('processingTypeDisplay'),  #
+            'processingTypeDisplay': p.get('processingTypeDisplay'),
             'productName': p.get('sceneName'),
             'product_file_id': p.get('fileID'),
             'relativeOrbit': p.get('pathNumber'),
-            'sceneDate': p.get('sceneDate'),  #
-            'sceneId': p.get('sceneName'),  #
+            'sceneDate': p.get('sceneDate'),
+            'sceneId': p.get('sceneName'),
             'sensor': p.get('sensor'),
             'sizeMB': p.get('sizeMB'),
             'startTime': p.get('startTime'),
@@ -277,7 +277,7 @@ class JsonStreamArray(list):
             'pgeVersion': p.get('pgeVersion'),
         }
 
-        for key in result.keys():
+        for key in result:
             if result[key] in ['NA', 'NULL']:
                 result[key] = None
 

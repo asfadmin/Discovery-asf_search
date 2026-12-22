@@ -1,7 +1,9 @@
-from asf_search import Products, search, ASFSearchOptions
-from asf_search.ASFSearchResults import ASFSearchResults
 import json
+
 import pytest
+
+from asf_search import ASFSearchOptions, Products, search
+from asf_search.ASFSearchResults import ASFSearchResults
 from asf_search.constants import PRODUCT_TYPE
 
 
@@ -28,7 +30,7 @@ def run_test_ASFSubproduct(scene_names: list[str], expected_subclass: str, opts:
             _get_output(scenes, output_format)
         except BaseException as exc:
             pytest.fail(
-                f'Failed to serialized scenes {[scene.properties["fileID"] for scene in scenes]} as output format {output_format}. Original exception: {str(exc)}'
+                f'Failed to serialized scenes {[scene.properties["fileID"] for scene in scenes]} as output format {output_format}. Original exception: {exc!s}'
             )
 
 

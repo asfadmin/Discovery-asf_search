@@ -1,4 +1,4 @@
-from typing import Dict, Tuple
+
 from asf_search import ASFSearchOptions, ASFSession
 from asf_search.CMR.translate import try_parse_date, try_parse_int
 from asf_search.Products import S1Product
@@ -50,7 +50,7 @@ class OPERAS1Product(S1Product):
         'C4090131664-ASF',
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
 
         self.baseline = None
@@ -122,7 +122,7 @@ class OPERAS1Product(S1Product):
                 self.umm, 'AdditionalAttributes', ('Name', 'STACK_ID'), 'Values', 0
             )
             file_id = self.properties['fileID']
-            product_zarr = r'.*{0}.zarr.json.gz'.format(file_id)
+            product_zarr = rf'.*{file_id}.zarr.json.gz'
 
             self.properties['zarrUri'] = self.find_urls(
                 extension='.gz', pattern=product_zarr, directAccess=True
@@ -141,14 +141,13 @@ class OPERAS1Product(S1Product):
             self.properties['pathNumber'] = try_parse_int(
                 self.umm_get(self.umm, 'AdditionalAttributes', ('Name', 'PATH_NUMBER'), 'Values', 0)
             )
-            pass
 
     @staticmethod
     def get_default_baseline_product_type() -> None:
         """
         Returns the product type to search for when building a baseline stack.
         """
-        return None
+        return
 
     def is_valid_reference(self):
         return False
@@ -162,7 +161,7 @@ class OPERAS1Product(S1Product):
         """
         return None
 
-    def get_sort_keys(self) -> Tuple[str, str]:
+    def get_sort_keys(self) -> tuple[str, str]:
         keys = super().get_sort_keys()
 
         if keys[0] == '':
@@ -171,7 +170,7 @@ class OPERAS1Product(S1Product):
         return keys
 
     @staticmethod
-    def _is_subclass(item: Dict) -> bool:
+    def _is_subclass(item: dict) -> bool:
         # not all umm products have this field set,
         # but when it's available it's convenient for fast matching
         concept_id = item['meta'].get('collection-concept-id')

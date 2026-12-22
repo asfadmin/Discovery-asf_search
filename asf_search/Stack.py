@@ -1,15 +1,15 @@
+import warnings
 from collections import defaultdict, deque
 from copy import copy
 from datetime import date, timedelta
-from typing import Optional, List, Tuple, Union, NamedTuple
-import warnings
+from typing import NamedTuple, Union
 
-from .search import geo_search
 from .ASFProduct import ASFProduct
-from .S1MultiBurstProduct import S1MultiBurstProduct
-from .Pair import Pair
 from .ASFSearchOptions import ASFSearchOptions
 from .ASFSearchResults import ASFSearchResults
+from .Pair import Pair
+from .S1MultiBurstProduct import S1MultiBurstProduct
+from .search import geo_search
 from .warnings import PairNotInFullStackWarning
 
 try:
@@ -17,7 +17,7 @@ try:
 except ImportError:
     from dateutil.parser import parse as parse_datetime
 
-DatePair = Tuple[str, str]
+DatePair = tuple[str, str]
 PairInput = Union[Pair, DatePair]
 
 
@@ -55,7 +55,7 @@ class Stack:
     """
 
     @property
-    def scene_ids(self) -> List[Tuple[str, str]]:
+    def scene_ids(self) -> list[tuple[str, str]]:
         """
         Provides scene names for all asf_search.ASFProducts in the largest connected substack
         Useful when ordering pair-based products from ASF HyP3 On-Demand Processing.
@@ -72,8 +72,8 @@ class Stack:
     def __init__(
         self,
         geo_reference: ASFProduct,
-        opts: Optional[ASFSearchOptions] = None,
-        allow_missing_state_vectors: Optional[bool] = False,
+        opts: ASFSearchOptions | None = None,
+        allow_missing_state_vectors: bool | None = False,
     ):
         """
         Constructor that builds a Stack from a geo-reference ASFProduct
@@ -94,7 +94,7 @@ class Stack:
     def from_search_results(
         cls,
         stack_search_results: ASFSearchResults,
-        allow_missing_state_vectors: Optional[bool] = False,
+        allow_missing_state_vectors: bool | None = False,
     ):
         """
         Alternate class method constructor using ASFSearchResults instead of a single geo_reference.
@@ -111,7 +111,7 @@ class Stack:
         return obj
 
     @property
-    def remove_list(self) -> List[Pair]:
+    def remove_list(self) -> list[Pair]:
         """
         Returns a copy of self._remove_list so client changes
         do not alter self._remove_list without initiating a stack update
@@ -127,7 +127,7 @@ class Stack:
         return copy(self._remove_list)
 
     @remove_list.setter
-    def remove_list(self, pairs: List[Pair]):
+    def remove_list(self, pairs: list[Pair]):
         """
         pairs: A list of Pairs to remove from self.subset_stack
         """
@@ -135,7 +135,7 @@ class Stack:
         self._remove_list = self._sort_pair_list(list(set(pairs)))
         self._update_stack()
 
-    def remove_pairs(self, pairs: Union[List[Pair], Pair, Tuple[str], List[Tuple[str]]]):
+    def remove_pairs(self, pairs: list[Pair] | Pair | tuple[str] | list[tuple[str]]):
         """
         Remove pairs from self.subset_stack,
         i.e., add them to self._remove_list
@@ -149,15 +149,15 @@ class Stack:
         pairs: A Pair or list of Pairs to remove from self.subset_stack
                or a Tuple of parsable date pair strings
         """
-        if not isinstance(pairs, List):
+        if not isinstance(pairs, list):
             pairs = [pairs]
         if isinstance(pairs[0], Pair):
             if type(pairs[0].ref) is not type(self.full_stack[0].ref):
                 raise ValueError(
-                    (
+                    
                         f"Can't remove Pairs of type {type(pairs[0].ref)} from a Stack"
                         f'of Pairs of type {type(self.full_stack[0].ref)}'
-                    )
+                    
                 )
         else:
             pairs = [
@@ -263,7 +263,7 @@ class Stack:
 
     def add_pairs(
         self,
-        pairs: Union[PairInput, List[PairInput]],
+        pairs: PairInput | list[PairInput],
     ) -> None:
         """
         Add pairs to subset_stack and, when necessary, to full_stack.
@@ -298,12 +298,12 @@ class Stack:
 
         self._update_stack()
 
-    def _sort_pair_list(self, pair_list: List[Pair]) -> List[Pair]:
+    def _sort_pair_list(self, pair_list: list[Pair]) -> list[Pair]:
         return sorted(pair_list, key=lambda item: item.id)
 
     def _build_full_stack(
-        self, stack_search_results: Optional[ASFSearchResults] = None
-    ) -> List[Pair]:
+        self, stack_search_results: ASFSearchResults | None = None
+    ) -> list[Pair]:
         """
         Create self._full_stack, which involves performing a stack search
         of the georeference scene and creating a list of every possible Pair.
@@ -320,7 +320,7 @@ class Stack:
             if self.allow_missing_state_vectors or Pair(p1, p2).perpendicular_baseline is not None
         ]
 
-    def _get_subset_stack(self) -> List[Pair]:
+    def _get_subset_stack(self) -> list[Pair]:
         """
         Create a subset_stack by removing every pair in
         self.remove_list from self.full_stack
@@ -337,7 +337,7 @@ class Stack:
         self.subset_stack = self._sort_pair_list(self._get_subset_stack())
         self.connected_substacks = self._find_connected_substacks()
 
-    def _find_connected_substacks(self) -> List[List[Pair]]:
+    def _find_connected_substacks(self) -> list[list[Pair]]:
         """
         Perform a bredth first search to find all connected components of self.subset_stack
         """
@@ -385,7 +385,7 @@ class Stack:
         components = [self._sort_pair_list(component) for component in components]
         return components
 
-    def get_scene_ids(self, pair_list: Optional[List[Pair]] = None) -> List[Tuple[str, str]]:
+    def get_scene_ids(self, pair_list: list[Pair] | None = None) -> list[tuple[str, str]]:
         """
         Provides scene names for all asf_search.ASFProducts in a list of Pairs.
         Useful when ordering pair-based products from ASF HyP3 On-Demand Processing.
@@ -406,7 +406,7 @@ class Stack:
         ]
 
 
-def get_existing_pair_from_dates(pair_list: List[Pair], ref_date: date, sec_date: date) -> Pair:
+def get_existing_pair_from_dates(pair_list: list[Pair], ref_date: date, sec_date: date) -> Pair:
     """
     This convenience method allows for the retrieval of a Pair object from a list
     of Pairs by reference and secondary date. This is usefull when identifying a

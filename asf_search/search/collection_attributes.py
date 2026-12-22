@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from typing import Optional
-from asf_search.CMR.datasets import collections_by_processing_level
-from asf_search.ASFSession import ASFSession
 
-from asf_search.exceptions import ASFSearchError, CMRError
+from asf_search.ASFSession import ASFSession
+from asf_search.CMR.datasets import collections_by_processing_level
+from asf_search.exceptions import ASFSearchError
 
 
 @dataclass(frozen=True)
@@ -19,9 +18,9 @@ class AdditionalAttribute:
 
 
 def get_searchable_attributes(
-    shortName: Optional[str] = None,
-    conceptID: Optional[str] = None,
-    processingLevel: Optional[str] = None,
+    shortName: str | None = None,
+    conceptID: str | None = None,
+    processingLevel: str | None = None,
     session: ASFSession = ASFSession(),
 ) -> dict[str, AdditionalAttribute]:
     """Using a provided processingLevel, collection shortName, or conceptID query CMR's `/collections` endpoint and
@@ -95,5 +94,5 @@ def _query_cmr(session: ASFSession, query_data: list[tuple[str, str]], method: d
         return response.json()
     except Exception as exc:
         raise ASFSearchError(
-            f'Failed to find collection attributes for {method["type"]} "{method["value"]}". original exception: {str(exc)}'
+            f'Failed to find collection attributes for {method["type"]} "{method["value"]}". original exception: {exc!s}'
         )

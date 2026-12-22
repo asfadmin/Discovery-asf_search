@@ -1,24 +1,25 @@
 import logging
-from typing import Union, Tuple, List
+
 from shapely import wkt
-from shapely.geometry.base import BaseGeometry
 from shapely.geometry import (
-    Polygon,
+    GeometryCollection,
+    LineString,
     MultiPolygon,
     Point,
-    LineString,
-    GeometryCollection,
+    Polygon,
 )
+from shapely.geometry.base import BaseGeometry
 from shapely.geometry.collection import BaseMultipartGeometry
-from shapely.ops import transform, orient, unary_union
-from .RepairEntry import RepairEntry
+from shapely.ops import orient, transform, unary_union
 
 from asf_search.exceptions import ASFWKTError
 
+from .RepairEntry import RepairEntry
+
 
 def validate_wkt(
-    aoi: Union[str, BaseGeometry],
-) -> Tuple[BaseGeometry, BaseGeometry, List[RepairEntry]]:
+    aoi: str | BaseGeometry,
+) -> tuple[BaseGeometry, BaseGeometry, list[RepairEntry]]:
     """
     Param aoi: the WKT string or Shapely Geometry to validate and prepare for the CMR query
     Validates the given area of interest, and returns a validated and simplified WKT string
@@ -63,7 +64,7 @@ def _search_wkt_prep(shape: BaseGeometry):
 
 def _simplify_geometry(
     geometry: BaseGeometry,
-) -> Tuple[BaseGeometry, BaseGeometry, List[RepairEntry]]:
+) -> tuple[BaseGeometry, BaseGeometry, list[RepairEntry]]:
     """
     param geometry: AOI Shapely Geometry to be prepped for CMR
     prepares geometry for CMR by:
@@ -123,7 +124,7 @@ def _flatten_multipart_geometry(unflattened_geometry: BaseGeometry) -> BaseGeome
     Also ignores any empty shapes in multipart geometry
     """
 
-    def _recurse_nested_geometry(geometry: BaseGeometry) -> List[BaseGeometry]:
+    def _recurse_nested_geometry(geometry: BaseGeometry) -> list[BaseGeometry]:
         output = []
 
         if isinstance(geometry, BaseMultipartGeometry):
@@ -143,7 +144,7 @@ def _flatten_multipart_geometry(unflattened_geometry: BaseGeometry) -> BaseGeome
 
 def _merge_overlapping_geometry(
     geometry: BaseGeometry,
-) -> Tuple[BaseGeometry, RepairEntry]:
+) -> tuple[BaseGeometry, RepairEntry]:
     """
     parameter geometry: geometry to merge
     Performs a unary union overlapping operation of the input geometry,
@@ -189,7 +190,7 @@ def _merge_overlapping_geometry(
     return geometry, merge_report
 
 
-def _counter_clockwise_reorientation(geometry: Union[Point, LineString, Polygon]):
+def _counter_clockwise_reorientation(geometry: Point | LineString | Polygon):
     """
     param geometry: Shapely geometry to re-orient
     Ensures the geometry coordinates are wound counter-clockwise
@@ -208,7 +209,7 @@ def _counter_clockwise_reorientation(geometry: Union[Point, LineString, Polygon]
 
 def _get_clamped_and_wrapped_geometry(
     shape: BaseGeometry,
-) -> Tuple[BaseGeometry, BaseGeometry, List[RepairEntry]]:
+) -> tuple[BaseGeometry, BaseGeometry, list[RepairEntry]]:
     """
     param geometry: Shapely geometry to clamp
     Clamps geometry to +/-90 latitude and wraps longitude +/-180
@@ -268,7 +269,7 @@ def _get_clamped_and_wrapped_geometry(
     return (wrapped, unwrapped, [clampRepairReport, wrapRepairReport])
 
 
-def _get_convex_hull(geometry: BaseGeometry) -> Tuple[BaseGeometry, RepairEntry]:
+def _get_convex_hull(geometry: BaseGeometry) -> tuple[BaseGeometry, RepairEntry]:
     """
     param geometry: geometry to perform possible convex hull operation on
     If the given geometry is a collection of geometries,
@@ -291,10 +292,10 @@ def _get_convex_hull(geometry: BaseGeometry) -> Tuple[BaseGeometry, RepairEntry]
 
 
 def _simplify_aoi(
-    shape: Union[Polygon, LineString, Point],
+    shape: Polygon | LineString | Point,
     threshold: float = 0.0004,
     max_depth: int = 20,
-) -> Tuple[Union[Polygon, LineString, Point], List[RepairEntry]]:
+) -> tuple[Polygon | LineString | Point, list[RepairEntry]]:
     """
     param shape: Shapely geometry to simplify
     param threshold: point proximity threshold to merge nearby points of geometry with
@@ -347,7 +348,7 @@ def _simplify_aoi(
         return simplified, [*repairs, repair]
 
     # Keep taking away points until it's under 300:
-    for simplify_level in range(0, max_depth):
+    for simplify_level in range(max_depth):
         simplifed = shape.simplify(tolerance=threshold * (1.5**simplify_level))
 
         coords_length = _get_shape_coords_len(simplifed)

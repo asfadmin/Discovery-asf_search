@@ -1,8 +1,12 @@
+import datetime
 import time
-from typing import Dict, Generator, Literal, Union, Sequence, Tuple, List
+from collections.abc import Generator, Sequence
 from copy import copy
-from requests.exceptions import HTTPError
+from typing import Literal
+
+import dateparser
 from requests import ReadTimeout, Response
+from requests.exceptions import HTTPError
 from tenacity import (
     retry,
     retry_if_exception_type,
@@ -10,89 +14,74 @@ from tenacity import (
     wait_exponential,
     wait_fixed,
 )
-import datetime
-import dateparser
 
+import asf_search.Products as ASFProductType
 from asf_search import ASF_LOGGER
-
-from asf_search.ASFSearchResults import ASFSearchResults
+from asf_search.ASFProduct import ASFProduct
 from asf_search.ASFSearchOptions import ASFSearchOptions
+from asf_search.ASFSearchResults import ASFSearchResults
+from asf_search.ASFSession import ASFSession
 from asf_search.CMR import build_subqueries, translate_opts
 from asf_search.CMR.datasets import dataset_collections
-
-from asf_search.ASFSession import ASFSession
-from asf_search.ASFProduct import ASFProduct
+from asf_search.constants import INTERNAL
 from asf_search.exceptions import (
     ASFSearch4xxError,
     ASFSearch5xxError,
     ASFSearchError,
     CMRIncompleteError,
 )
-from asf_search.constants import INTERNAL
-from asf_search.WKT.validate_wkt import validate_wkt
 from asf_search.search.error_reporting import report_search_error
-import asf_search.Products as ASFProductType
+from asf_search.WKT.validate_wkt import validate_wkt
 
 
 def search_generator(
-    absoluteOrbit: Union[
-        int, Tuple[int, int], range, Sequence[Union[int, Tuple[int, int], range]]
-    ] = None,
-    asfFrame: Union[
-        int, Tuple[int, int], range, Sequence[Union[int, Tuple[int, int], range]]
-    ] = None,
-    beamMode: Union[str, Sequence[str]] = None,
-    beamSwath: Union[str, Sequence[str]] = None,
-    campaign: Union[str, Sequence[str]] = None,
-    siteDescription: Union[str, Sequence[str]] = None,
-    dataMaturity: Union[
-        Literal['BETA', 'PROVISIONAL', 'VALIDATED'],
-        Sequence[Literal['BETA', 'PROVISIONAL', 'VALIDATED']],
-    ] = None,
+    absoluteOrbit: int | tuple[int, int] | range | Sequence[int | tuple[int, int] | range] = None,
+    asfFrame: int | tuple[int, int] | range | Sequence[int | tuple[int, int] | range] = None,
+    beamMode: str | Sequence[str] = None,
+    beamSwath: str | Sequence[str] = None,
+    campaign: str | Sequence[str] = None,
+    siteDescription: str | Sequence[str] = None,
+    dataMaturity: Literal['BETA', 'PROVISIONAL', 'VALIDATED'] | Sequence[Literal['BETA', 'PROVISIONAL', 'VALIDATED']] = None,
     maxDoppler: float = None,
     minDoppler: float = None,
-    end: Union[datetime.datetime, str] = None,
+    end: datetime.datetime | str = None,
     maxFaradayRotation: float = None,
     minFaradayRotation: float = None,
     flightDirection: str = None,
     flightLine: str = None,
-    frame: Union[int, Tuple[int, int], range, Sequence[Union[int, Tuple[int, int], range]]] = None,
-    granule_list: Union[str, Sequence[str]] = None,
-    groupID: Union[str, Sequence[str]] = None,
+    frame: int | tuple[int, int] | range | Sequence[int | tuple[int, int] | range] = None,
+    granule_list: str | Sequence[str] = None,
+    groupID: str | Sequence[str] = None,
     insarStackId: str = None,
-    instrument: Union[str, Sequence[str]] = None,
+    instrument: str | Sequence[str] = None,
     intersectsWith: str = None,
-    lookDirection: Union[str, Sequence[str]] = None,
-    offNadirAngle: Union[
-        float, Tuple[float, float], Sequence[Union[float, Tuple[float, float]]]
-    ] = None,
-    platform: Union[str, Sequence[str]] = None,
-    polarization: Union[str, Sequence[str]] = None,
-    processingDate: Union[datetime.datetime, str] = None,
-    processingLevel: Union[str, Sequence[str]] = None,
-    product_list: Union[str, Sequence[str]] = None,
-    relativeOrbit: Union[
-        int, Tuple[int, int], range, Sequence[Union[int, Tuple[int, int], range]]
-    ] = None,
-    season: Tuple[int, int] = None,
-    start: Union[datetime.datetime, str] = None,
+    lookDirection: str | Sequence[str] = None,
+    offNadirAngle: float | tuple[float, float] | Sequence[float | tuple[float, float]] = None,
+    platform: str | Sequence[str] = None,
+    polarization: str | Sequence[str] = None,
+    processingDate: datetime.datetime | str = None,
+    processingLevel: str | Sequence[str] = None,
+    product_list: str | Sequence[str] = None,
+    relativeOrbit: int | tuple[int, int] | range | Sequence[int | tuple[int, int] | range] = None,
+    season: tuple[int, int] = None,
+    start: datetime.datetime | str = None,
     ariaVersion: str = None,
-    absoluteBurstID: Union[int, Sequence[int]] = None,
-    relativeBurstID: Union[int, Sequence[int]] = None,
-    fullBurstID: Union[str, Sequence[str]] = None,
-    temporalBaselineDays: Union[str, Sequence[str]] = None,
-    operaBurstID: Union[str, Sequence[str]] = None,
+    absoluteBurstID: int | Sequence[int] = None,
+    relativeBurstID: int | Sequence[int] = None,
+    fullBurstID: str | Sequence[str] = None,
+    temporalBaselineDays: str | Sequence[str] = None,
+    operaBurstID: str | Sequence[str] = None,
     frameCoverage: Literal['FULL', 'PARTIAL'] = None,
-    mainBandPolarization: Union[str, Sequence[str]] = None,
-    sideBandPolarization: Union[str, Sequence[str]] = None,
-    rangeBandwidth: Union[str, Sequence[str]] = None,
+    mainBandPolarization: str | Sequence[str] = None,
+    sideBandPolarization: str | Sequence[str] = None,
+    rangeBandwidth: str | Sequence[str] = None,
     jointObservation: bool = None,
-    productionConfiguration: Union[Literal['PR', 'UR'], Sequence[Literal['PR', 'UR']]] = None,
-    dataset: Union[str, Sequence[str]] = None,
-    collections: Union[str, Sequence[str]] = None,
-    shortName: Union[str, Sequence[str]] = None,
-    cmr_keywords: Union[Tuple[str, str], Sequence[Tuple[str, str]]] = None,
-    tileID: Union[str, Sequence[str]] = None,
+    productionConfiguration: Literal['PR', 'UR'] | Sequence[Literal['PR', 'UR']] = None,
+    dataset: str | Sequence[str] = None,
+    collections: str | Sequence[str] = None,
+    shortName: str | Sequence[str] = None,
+    cmr_keywords: tuple[str, str] | Sequence[tuple[str, str]] = None,
+    tileID: str | Sequence[str] = None,
     maxResults: int = None,
     session: ASFSession = None,
     opts: ASFSearchOptions = None,
@@ -324,7 +313,7 @@ def search_generator(
 def query_cmr(
     session: ASFSession,
     url: str,
-    translated_opts: Dict,
+    translated_opts: dict,
     sub_query_count: int,
 ):
     response = get_page(session=session, url=url, translated_opts=translated_opts)
@@ -347,7 +336,7 @@ def query_cmr(
 
 
 def process_page(
-    items: List[ASFProduct],
+    items: list[ASFProduct],
     max_results: int,
     subquery_max_results: int,
     total: int,
@@ -371,7 +360,7 @@ def process_page(
     ),  # Wait 2^x * 1 starting with 3 seconds, max 10 seconds between retries
     stop=stop_after_attempt(3),
 )
-def get_page(session: ASFSession, url: str, translated_opts: List) -> Response:
+def get_page(session: ASFSession, url: str, translated_opts: list) -> Response:
     from asf_search.constants.INTERNAL import CMR_TIMEOUT
 
     perf = time.time()
@@ -495,7 +484,7 @@ def set_science_product_alias(opts: ASFSearchOptions):
         opts.processingLevel = processing_levels
 
 
-def as_ASFProduct(item: Dict, session: ASFSession) -> ASFProduct:
+def as_ASFProduct(item: dict, session: ASFSession) -> ASFProduct:
     """Returns the granule umm as the corresponding ASFProduct subclass,
     or ASFProduct if no equivalent is found
 
@@ -547,7 +536,7 @@ def as_ASFProduct(item: Dict, session: ASFSession) -> ASFProduct:
     return output
 
 
-def _get_product_type_key(item: Dict) -> str:
+def _get_product_type_key(item: dict) -> str:
     """Match the umm response to the right ASFProduct subclass by returning one of the following:
     1. collection shortName (Ideal case)
     2. platform_shortName (Fallback)
@@ -565,7 +554,7 @@ def _get_product_type_key(item: Dict) -> str:
     return collection_shortName
 
 
-def _get_platform(item: Dict):
+def _get_platform(item: dict):
     return ASFProduct.umm_get(item['umm'], 'Platforms', 0, 'ShortName')
 
 

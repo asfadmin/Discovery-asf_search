@@ -1,5 +1,5 @@
-from typing import Dict
-from asf_search import ASFSession, ASFProduct
+
+from asf_search import ASFProduct, ASFSession
 from asf_search.CMR.translate import try_parse_int
 
 
@@ -19,5 +19,5 @@ class AIRSARProduct(ASFProduct):
         'md5sum': {'path': ['AdditionalAttributes', ('Name', 'MD5SUM'), 'Values', 0]},
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)

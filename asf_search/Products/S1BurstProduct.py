@@ -1,10 +1,9 @@
 import copy
-from typing import Dict, Union
+
 from asf_search import ASFSearchOptions, ASFSession
-from asf_search.Products import S1Product
-from asf_search.CMR.translate import try_parse_date
-from asf_search.CMR.translate import try_parse_int
+from asf_search.CMR.translate import try_parse_date, try_parse_int
 from asf_search.constants import PRODUCT_TYPE
+from asf_search.Products import S1Product
 
 
 class S1BurstProduct(S1Product):
@@ -51,7 +50,7 @@ class S1BurstProduct(S1Product):
         },
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         self.properties['sceneName'] = self.properties['fileID']
         self.properties.pop('frameNumber', None)
@@ -99,7 +98,7 @@ class S1BurstProduct(S1Product):
         return [(file_name, self.properties['additionalUrls'][0])]
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """

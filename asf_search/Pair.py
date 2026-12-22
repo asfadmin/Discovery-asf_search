@@ -1,12 +1,12 @@
 import importlib.util
 import math
-from typing import Union
+
+import pytz
 
 from .ASFProduct import ASFProduct
-from .S1MultiBurstProduct import S1MultiBurstProduct
 from .baseline import calculate_perpendicular_baselines
 from .exceptions import CoherenceEstimationError
-import pytz
+from .S1MultiBurstProduct import S1MultiBurstProduct
 
 _COHERENCE_OPT_DEPS = ['zarr', 's3fs', 'rioxarray', 'xarray']
 try:
@@ -40,8 +40,8 @@ class Pair:
 
     def __init__(
         self,
-        ref: Union[ASFProduct, S1MultiBurstProduct],
-        sec: Union[ASFProduct, S1MultiBurstProduct],
+        ref: ASFProduct | S1MultiBurstProduct,
+        sec: ASFProduct | S1MultiBurstProduct,
     ):
 
         self.ref = ref

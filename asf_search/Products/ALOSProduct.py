@@ -1,4 +1,4 @@
-from typing import Dict, Union
+
 from asf_search import ASFSession, ASFStackableProduct
 from asf_search.CMR.translate import try_parse_float, try_parse_int, try_round_float
 from asf_search.constants import PRODUCT_TYPE
@@ -37,7 +37,7 @@ class ALOSProduct(ASFStackableProduct):
         },
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
 
         if self.properties['bytes'] is None:
@@ -52,7 +52,7 @@ class ALOSProduct(ASFStackableProduct):
             self.properties['groupID'] = self.properties['sceneName']
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """

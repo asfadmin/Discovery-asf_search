@@ -1,8 +1,8 @@
-from asf_search import ASFProduct, ALOS2Product
-from math import sqrt, cos, sin, radians
-from typing import List
+from math import cos, radians, sin, sqrt
 
 import numpy as np
+
+from asf_search import ALOS2Product, ASFProduct
 
 try:
     from ciso8601 import parse_datetime
@@ -16,7 +16,7 @@ f = pow((1.0 - 1 / 298.257224), 2)
 # pre-calc and cache and call it all f anyhow
 
 
-def calculate_perpendicular_baselines(reference: str, stack: List[ASFProduct]):
+def calculate_perpendicular_baselines(reference: str, stack: list[ASFProduct]):
     isAlos2 = isinstance(stack[0], ALOS2Product)
 
     if not isAlos2:

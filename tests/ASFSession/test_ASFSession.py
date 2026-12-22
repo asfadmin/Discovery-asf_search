@@ -1,13 +1,13 @@
+import http.cookiejar
 import numbers
-from typing import List
+from multiprocessing import Pool
+from unittest.mock import patch
+
+import requests
+from requests.cookies import create_cookie
+
 import asf_search
 from asf_search.ASFSession import ASFSession
-from requests.cookies import create_cookie
-import http.cookiejar
-import requests
-from multiprocessing import Pool
-
-from unittest.mock import patch
 
 
 def run_auth_with_creds(username: str, password: str):
@@ -27,7 +27,7 @@ def run_auth_with_token(token: str):
         session.auth_with_token(token)
 
 
-def run_auth_with_cookiejar(cookies: List):
+def run_auth_with_cookiejar(cookies: list):
     cookiejar = http.cookiejar.CookieJar()
     for cookie in cookies:
         cookiejar.set_cookie(create_cookie(name=cookie.pop('name'), **cookie))

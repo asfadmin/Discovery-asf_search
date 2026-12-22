@@ -1,10 +1,8 @@
 import copy
-from typing import Dict, List, Optional, Tuple
+
 from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
-from asf_search.CMR.translate import try_parse_date
-from asf_search.CMR.translate import try_parse_int
-from asf_search.constants import PLATFORM
-from asf_search.constants import PRODUCT_TYPE
+from asf_search.CMR.translate import try_parse_date, try_parse_int
+from asf_search.constants import PLATFORM, PRODUCT_TYPE
 
 
 class S1Product(ASFStackableProduct):
@@ -32,7 +30,7 @@ class S1Product(ASFStackableProduct):
 
     baseline_type = ASFStackableProduct.BaselineCalcType.CALCULATED
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
 
         self.properties['s3Urls'] = self._get_s3_uris()
@@ -45,7 +43,7 @@ class S1Product(ASFStackableProduct):
 
         return baseline is not None and None not in baseline['stateVectors']['positions'].values()
 
-    def get_baseline_calc_properties(self) -> Dict:
+    def get_baseline_calc_properties(self) -> dict:
         """
         :returns properties required for SLC baseline stack calculations
         """
@@ -59,7 +57,7 @@ class S1Product(ASFStackableProduct):
             'ascendingNodeTime': ascendingNodeTime,
         }
 
-    def get_state_vectors(self) -> Dict:
+    def get_state_vectors(self) -> dict:
         """
         Used in spatio-temporal perpendicular baseline calculations for non-pre-calculated stacks
 
@@ -95,13 +93,13 @@ class S1Product(ASFStackableProduct):
 
         return {'positions': positions, 'velocities': velocities}
 
-    def _parse_timestamp(self, timestamp: str) -> Optional[str]:
+    def _parse_timestamp(self, timestamp: str) -> str | None:
         if timestamp is None:
             return None
 
         return try_parse_date(timestamp)
 
-    def _parse_state_vector(self, state_vector: str) -> Tuple[Optional[List], Optional[str]]:
+    def _parse_state_vector(self, state_vector: str) -> tuple[list | None, str | None]:
         if state_vector is None:
             return None, None
 

@@ -1,11 +1,12 @@
-from shapely import unary_union, multipolygons
-from typing import Dict, Tuple, Union
-from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
-from asf_search.CMR.translate import try_parse_frame_coverage, try_parse_bool, try_parse_int
-from asf_search.WKT.validate_wkt import _counter_clockwise_reorientation
-from shapely.geometry import shape, MultiPolygon
+
+from shapely import multipolygons, unary_union
+from shapely.geometry import MultiPolygon, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform
+
+from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
+from asf_search.CMR.translate import try_parse_bool, try_parse_frame_coverage, try_parse_int
+from asf_search.WKT.validate_wkt import _counter_clockwise_reorientation
 
 
 class NISARProduct(ASFStackableProduct):
@@ -55,7 +56,7 @@ class NISARProduct(ASFStackableProduct):
         'orbitType': {'path': ['AdditionalAttributes', ('Name', 'ORBIT_TYPE'), 'Values', 0]},
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         if self.properties.get('processingLevel') is None:
             self.properties.pop('processingLevel', None)
@@ -77,7 +78,7 @@ class NISARProduct(ASFStackableProduct):
         self.properties['conceptID'] = self.umm_get(self.meta, 'collection-concept-id')
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """
@@ -95,7 +96,7 @@ class NISARProduct(ASFStackableProduct):
         """
         return None
 
-    def get_sort_keys(self) -> Tuple[str, str]:
+    def get_sort_keys(self) -> tuple[str, str]:
         keys = super().get_sort_keys()
 
         if keys[0] == '':
@@ -103,7 +104,7 @@ class NISARProduct(ASFStackableProduct):
 
         return keys
 
-    def _get_geometry(self, item: Dict) -> dict:
+    def _get_geometry(self, item: dict) -> dict:
         """Overload for dateline multipolygon parsing.
         # TODO consider implications of moving this to base ASFProduct class in future
         """

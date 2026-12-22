@@ -1,9 +1,9 @@
 import inspect
+import xml.etree.ElementTree as ETree
 from types import GeneratorType
-from typing import Dict
+
 from asf_search import ASF_LOGGER
 from asf_search.export.metalink import MetalinkStreamArray
-import xml.etree.ElementTree as ETree
 
 extra_kml_fields = [
     (
@@ -184,7 +184,7 @@ class KMLStreamArray(MetalinkStreamArray):
         return ETree.tostring(placemark, encoding='unicode').replace('&amp;', '&')
 
     # Helper method for getting additional fields in <ul> tag
-    def metadata_fields(self, item: Dict):
+    def metadata_fields(self, item: dict):
         required = {
             'Processing type: ': item.get('processingTypeDisplay'),
             'Frame: ': item.get('frameNumber'),

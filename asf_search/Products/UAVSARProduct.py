@@ -1,4 +1,4 @@
-from typing import Dict
+
 from asf_search import ASFProduct, ASFSession
 
 
@@ -20,7 +20,7 @@ class UAVSARProduct(ASFProduct):
 
     _default_browse_extensions = ('.png', '.jpg', '.jpeg', '.gif')
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
 
         if self.properties['bytes'] is None:

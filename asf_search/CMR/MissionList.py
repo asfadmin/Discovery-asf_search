@@ -1,11 +1,11 @@
-from typing import Dict
-from asf_search.exceptions import CMRError
-from asf_search.constants.INTERNAL import CMR_HOST, CMR_COLLECTIONS_PATH
 
 import requests
 
+from asf_search.constants.INTERNAL import CMR_COLLECTIONS_PATH, CMR_HOST
+from asf_search.exceptions import CMRError
 
-def get_campaigns(data) -> Dict:
+
+def get_campaigns(data) -> dict:
     """Queries CMR Collections endpoint for
     collections associated with the given platform
 

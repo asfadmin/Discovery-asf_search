@@ -1,15 +1,18 @@
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-from asf_search.ASFSearchOptions import ASFSearchOptions
-from asf_search.CMR.datasets import get_short_name_alias
-from asf_search.constants import CMR_PAGE_SIZE
+import logging
 import re
+from datetime import UTC, datetime
+from typing import Any
+
 from shapely import wkt
 from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
+
+from asf_search.ASFSearchOptions import ASFSearchOptions
+from asf_search.CMR.datasets import get_short_name_alias
+from asf_search.constants import CMR_PAGE_SIZE
+
+from .datasets import NISAR_PRODUCT_TYPES, collections_per_platform
 from .field_map import field_map
-from .datasets import collections_per_platform, NISAR_PRODUCT_TYPES
-import logging
 
 try:
     from ciso8601 import parse_datetime
@@ -19,7 +22,7 @@ except ImportError:
 nisar_collections_set = set(collections_per_platform['NISAR'])
 
 
-def translate_opts(opts: ASFSearchOptions) -> List:
+def translate_opts(opts: ASFSearchOptions) -> list:
     # Need to add params which ASFSearchOptions cant support (like temporal),
     # so use a dict to avoid the validate_params logic:
     dict_opts = dict(opts)
@@ -140,7 +143,7 @@ def translate_opts(opts: ASFSearchOptions) -> List:
     return cmr_opts
 
 
-def fix_cmr_shapes(fixed_params: Dict[str, Any]) -> Dict[str, Any]:
+def fix_cmr_shapes(fixed_params: dict[str, Any]) -> dict[str, Any]:
     """Fixes raw CMR lon lat coord shapes"""
     for param in ['point', 'linestring', 'circle', 'bbox']:
         if param in fixed_params:
@@ -221,7 +224,7 @@ def use_track_number(cmr_opts):
 
 
 # some products don't have integer values in BYTES fields, round to nearest int
-def try_round_float(value: str) -> Optional[int]:
+def try_round_float(value: str) -> int | None:
     if value is None:
         return None
 
@@ -229,21 +232,21 @@ def try_round_float(value: str) -> Optional[int]:
     return round(value)
 
 
-def try_parse_int(value: str) -> Optional[int]:
+def try_parse_int(value: str) -> int | None:
     if value is None:
         return None
 
     return int(value)
 
 
-def try_parse_float(value: str) -> Optional[float]:
+def try_parse_float(value: str) -> float | None:
     if value is None:
         return None
 
     return float(value)
 
 
-def try_parse_bool(val: str) -> Optional[bool]:
+def try_parse_bool(val: str) -> bool | None:
     """Boolean values are stored as strings in umm json"""
     if val is None:
         return None
@@ -251,7 +254,7 @@ def try_parse_bool(val: str) -> Optional[bool]:
     return val.lower() == 'true'
 
 
-def try_parse_frame_coverage(val: str) -> Optional[str]:
+def try_parse_frame_coverage(val: str) -> str | None:
     """Frame Coverage is stored as a string boolean in FULL_FRAME, convert it to Partial/Full"""
     if val is not None:
         if val.lower() == 'true':
@@ -262,7 +265,7 @@ def try_parse_frame_coverage(val: str) -> Optional[str]:
     return val
 
 
-def try_parse_date(value: str) -> Optional[str]:
+def try_parse_date(value: str) -> str | None:
     if value is None:
         return None
 
@@ -275,19 +278,19 @@ def try_parse_date(value: str) -> Optional[str]:
         return value
 
     if date.tzinfo is None:
-        date = date.replace(tzinfo=timezone.utc)
+        date = date.replace(tzinfo=UTC)
         # Turn all inputs into a consistant format:
 
     return date.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def fix_date(fixed_params: Dict[str, Any]):
+def fix_date(fixed_params: dict[str, Any]):
     if 'start' in fixed_params or 'end' in fixed_params or 'season' in fixed_params:
         fixed_params['start'] = (
             fixed_params['start'] if 'start' in fixed_params else '1978-01-01T00:00:00Z'
         )
         fixed_params['end'] = (
-            fixed_params['end'] if 'end' in fixed_params else datetime.now(timezone.utc).isoformat()
+            fixed_params['end'] if 'end' in fixed_params else datetime.now(UTC).isoformat()
         )
         fixed_params['season'] = (
             ','.join(str(x) for x in fixed_params['season']) if 'season' in fixed_params else ''
@@ -305,7 +308,7 @@ def fix_date(fixed_params: Dict[str, Any]):
     return fixed_params
 
 
-def fix_range_params(fixed_params: Dict[str, Any]) -> Dict[str, Any]:
+def fix_range_params(fixed_params: dict[str, Any]) -> dict[str, Any]:
     """Converts ranges to comma separated strings"""
     for param in [
         'offNadirAngle',
@@ -314,7 +317,7 @@ def fix_range_params(fixed_params: Dict[str, Any]) -> Dict[str, Any]:
         'frame',
         'asfFrame',
     ]:
-        if param in fixed_params.keys() and isinstance(fixed_params[param], list):
+        if param in fixed_params and isinstance(fixed_params[param], list):
             fixed_params[param] = ','.join([str(val) for val in fixed_params[param]])
 
     return fixed_params
@@ -341,7 +344,7 @@ def should_use_bbox(shape: BaseGeometry):
 def wkt_to_cmr_shape(shape: BaseGeometry):
     # take note of the WKT type
     if shape.geom_type not in ['Point', 'LineString', 'Polygon']:
-        raise ValueError('Unsupported WKT: {0}.'.format(shape.wkt))
+        raise ValueError(f'Unsupported WKT: {shape.wkt}.')
 
     if shape.geom_type == 'Polygon':
         coords = shape.exterior.coords
@@ -352,5 +355,5 @@ def wkt_to_cmr_shape(shape: BaseGeometry):
     for lon_lat in coords:
         lon_lat_sequence.extend(lon_lat)
     # Turn any "6e8" to a literal number. (As a sting):
-    coords = ['{:.16f}'.format(float(cord)) for cord in lon_lat_sequence]
+    coords = [f'{float(cord):.16f}' for cord in lon_lat_sequence]
     return '{0}:{1}'.format(shape.geom_type.lower(), ','.join(coords))

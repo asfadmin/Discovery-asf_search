@@ -1,11 +1,11 @@
 import pickle
 from pathlib import Path
 
-from asf_search.ASFSearchOptions import ASFSearchOptions
-from asf_search import Stack
-from asf_search.warnings import PairNotInFullStackWarning
-
 import pytest
+
+from asf_search import Stack
+from asf_search.ASFSearchOptions import ASFSearchOptions
+from asf_search.warnings import PairNotInFullStackWarning
 
 
 @pytest.fixture
@@ -44,7 +44,7 @@ def test_stack_from_ref_scene(mocker, reference, stack_results):
     """
     Create a Stack from a geographic reference scene and confrm expected size of its full_stack and subset_stack
     """
-    args = ASFSearchOptions(**{'start': '2022-01-01', 'end': '2022-04-02'})
+    args = ASFSearchOptions(start='2022-01-01', end='2022-04-02')
 
     mock_stack = mocker.patch.object(
         reference,

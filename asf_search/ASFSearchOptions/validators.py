@@ -1,11 +1,11 @@
-import dateparser
-from datetime import datetime, timezone
-
-import requests
-from typing import Dict, Union, Tuple, TypeVar, Callable, List, Type, Sequence
-
 import math
-from shapely import wkt, errors
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
+from typing import TypeVar
+
+import dateparser
+import requests
+from shapely import errors, wkt
 
 number = TypeVar('number', int, float)
 
@@ -54,7 +54,7 @@ def parse_int(value: int) -> int:
     return value
 
 
-def parse_date(value: Union[str, datetime]) -> Union[datetime, str]:
+def parse_date(value: str | datetime) -> datetime | str:
     """
     Base date validator
     :param value: String or datetime object to be validated
@@ -73,13 +73,13 @@ def parse_date(value: Union[str, datetime]) -> Union[datetime, str]:
 
 def _to_utc(date: datetime):
     if date.tzinfo is None:
-        date = date.replace(tzinfo=timezone.utc)
+        date = date.replace(tzinfo=UTC)
     return date
 
 
 def parse_range(
-    value: Tuple[number, number], h: Callable[[number], number]
-) -> Tuple[number, number]:
+    value: tuple[number, number], h: Callable[[number], number]
+) -> tuple[number, number]:
     """
     Base range validator. For our purposes, a range is a tuple
     with exactly two numeric elements (a, b), requiring a <= b.
@@ -117,24 +117,24 @@ def parse_range(
 
 # Parse and validate a date range: "1991-10-01T00:00:00Z,1991-10-02T00:00:00Z"
 def parse_date_range(
-    value: Tuple[Union[str, datetime], Union[str, datetime]],
-) -> Tuple[datetime, datetime]:
+    value: tuple[str | datetime, str | datetime],
+) -> tuple[datetime, datetime]:
     return parse_range(value, parse_date)
 
 
 # Parse and validate an integer range: "3-5"
-def parse_int_range(value: Tuple[int, int]) -> Tuple[int, int]:
+def parse_int_range(value: tuple[int, int]) -> tuple[int, int]:
     return parse_range(value, int)
 
 
 # Parse and validate a float range: "1.1-12.3"
-def parse_float_range(value: Tuple[float, float]) -> Tuple[float, float]:
+def parse_float_range(value: tuple[float, float]) -> tuple[float, float]:
     return parse_range(value, float)
 
 
 # Parse and validate an iterable of values, using h() to validate each value:
 # "a,b,c", "1,2,3", "1.1,2.3"
-def parse_list(value: Sequence, h) -> List:
+def parse_list(value: Sequence, h) -> list:
     if not isinstance(value, Sequence) or isinstance(value, str):
         value = [value]
     try:
@@ -143,7 +143,7 @@ def parse_list(value: Sequence, h) -> List:
         raise ValueError(f'Invalid {h.__name__} list: {exc}') from exc
 
 
-def parse_cmr_keywords_list(value: Sequence[Union[Dict, Sequence]]):
+def parse_cmr_keywords_list(value: Sequence[dict | Sequence]):
     if not isinstance(value, Sequence) or (
         len(value) == 2 and isinstance(value[0], str)
     ):  # in case we're passed single key value pair as sequence
@@ -166,7 +166,7 @@ def parse_cmr_keywords_list(value: Sequence[Union[Dict, Sequence]]):
             raise ValueError(
                 f'Expected tuple pair of types: '
                 f'"{type(str)}, {type(str)}" in cmr_keywords at index {idx}, '
-                f'got value "{str(item)}" '
+                f'got value "{item!s}" '
                 f'of types: "{type(search_key)}, {type(search_value)}"'
             )
 
@@ -174,21 +174,21 @@ def parse_cmr_keywords_list(value: Sequence[Union[Dict, Sequence]]):
 
 
 # Parse and validate an iterable of strings: "foo,bar,baz"
-def parse_string_list(value: Sequence[str]) -> List[str]:
+def parse_string_list(value: Sequence[str]) -> list[str]:
     return parse_list(value, parse_string)
 
 
 # Parse and validate an iterable of integers: "1,2,3"
-def parse_int_list(value: Sequence[int]) -> List[int]:
+def parse_int_list(value: Sequence[int]) -> list[int]:
     return parse_list(value, int)
 
 
 # Parse and validate an iterable of floats: "1.1,2.3,4.5"
-def parse_float_list(value: Sequence[float]) -> List[float]:
+def parse_float_list(value: Sequence[float]) -> list[float]:
     return parse_list(value, float)
 
 
-def parse_number_or_range(value: Union[List, Tuple[number, number], range], h):
+def parse_number_or_range(value: list | tuple[number, number] | range, h):
     try:
         if isinstance(value, tuple):
             return parse_range(value, h)
@@ -204,7 +204,7 @@ def parse_number_or_range(value: Union[List, Tuple[number, number], range], h):
 
 # Parse and validate an iterable of numbers or number ranges, using h() to validate each value:
 # "1,2,3-5", "1.1,1.4,5.1-6.7"
-def parse_number_or_range_list(value: Sequence, h) -> List:
+def parse_number_or_range_list(value: Sequence, h) -> list:
     if not isinstance(value, Sequence) or isinstance(value, range):
         value = [value]
 
@@ -212,17 +212,17 @@ def parse_number_or_range_list(value: Sequence, h) -> List:
 
 
 # Parse and validate an iterable of integers or integer ranges: "1,2,3-5"
-def parse_int_or_range_list(value: Sequence) -> List:
+def parse_int_or_range_list(value: Sequence) -> list:
     return parse_number_or_range_list(value, int)
 
 
 # Parse and validate an iterable of float or float ranges: "1.0,2.0,3.0-5.0"
-def parse_float_or_range_list(value: Sequence) -> List:
+def parse_float_or_range_list(value: Sequence) -> list:
     return parse_number_or_range_list(value, parse_float)
 
 
 # Parse and validate a coordinate list
-def parse_coord_list(value: Sequence[float]) -> List[float]:
+def parse_coord_list(value: Sequence[float]) -> list[float]:
     if not isinstance(value, Sequence):
         raise ValueError(f'Invalid coord list list: Must pass in an iterable. Got {type(value)}.')
     for coord in value:
@@ -236,7 +236,7 @@ def parse_coord_list(value: Sequence[float]) -> List[float]:
 
 
 # Parse and validate a bbox coordinate list
-def parse_bbox_list(value: Sequence[float]) -> List[float]:
+def parse_bbox_list(value: Sequence[float]) -> list[float]:
     try:
         # This also makes sure v is an iterable:
         value = parse_coord_list(value)
@@ -248,7 +248,7 @@ def parse_bbox_list(value: Sequence[float]) -> List[float]:
 
 
 # Parse and validate a point coordinate list
-def parse_point_list(value: Sequence[float]) -> List[float]:
+def parse_point_list(value: Sequence[float]) -> list[float]:
     try:
         # This also makes sure v is an iterable:
         value = parse_coord_list(value)
@@ -270,7 +270,7 @@ def parse_wkt(value: str) -> str:
 
 # Parse a CMR circle:
 #       [longitude, latitude, radius(meters)]
-def parse_circle(value: List[float]) -> List[float]:
+def parse_circle(value: list[float]) -> list[float]:
     value = parse_float_list(value)
     if len(value) != 3:
         raise ValueError(f'Invalid circle, must be 3 values (lat, long, radius). Got: {value}')
@@ -279,7 +279,7 @@ def parse_circle(value: List[float]) -> List[float]:
 
 # Parse a CMR linestring:
 #       [longitude, latitude, longitude, latitude, ...]
-def parse_linestring(value: List[float]) -> List[float]:
+def parse_linestring(value: list[float]) -> list[float]:
     value = parse_float_list(value)
     if len(value) % 2 != 0:
         raise ValueError(
@@ -288,7 +288,7 @@ def parse_linestring(value: List[float]) -> List[float]:
     return value
 
 
-def parse_point(value: List[float]) -> List[float]:
+def parse_point(value: list[float]) -> list[float]:
     value = parse_float_list(value)
     if len(value) != 2:
         raise ValueError(f'Invalid point, must be values of format (lat, long). Got: {value}')
@@ -296,7 +296,7 @@ def parse_point(value: List[float]) -> List[float]:
 
 
 # Parse and validate a coordinate string
-def parse_coord_string(value: List):
+def parse_coord_string(value: list):
     value = parse_float_list(value)
     if len(value) % 2 != 0:
         raise ValueError(
@@ -305,7 +305,7 @@ def parse_coord_string(value: List):
     return value
 
 
-def parse_bbox(value: List[float]) -> List[float]:
+def parse_bbox(value: list[float]) -> list[float]:
     value = parse_float_list(value)
     if len(value) != 4:
         raise ValueError(
@@ -326,7 +326,7 @@ def parse_bbox(value: List[float]) -> List[float]:
 
 
 # Take "requests.Session", or anything that subclasses it:
-def parse_session(session: Type[requests.Session]):
+def parse_session(session: type[requests.Session]):
     if issubclass(type(session), requests.Session):
         return session
     else:

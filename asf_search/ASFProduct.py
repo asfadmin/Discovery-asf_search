@@ -1,19 +1,18 @@
-from collections import namedtuple
-import os
-from typing import Any, Dict, Tuple, Type, List, final, Literal
-import warnings
-from shapely.geometry import shape, Point, Polygon, mapping
 import json
+import os
 import re
-
+import warnings
+from collections import namedtuple
+from typing import Any, final
 from urllib import parse
 
-from asf_search import ASFSession, ASFSearchResults
+from shapely.geometry import Point, Polygon, mapping, shape
+
+from asf_search import ASFSearchResults, ASFSession
 from asf_search.ASFSearchOptions import ASFSearchOptions
+from asf_search.CMR.translate import try_parse_date, try_parse_float, try_parse_int, try_round_float
 from asf_search.download import download_url
 from asf_search.download.file_download_type import FileDownloadType
-from asf_search.CMR.translate import try_parse_date
-from asf_search.CMR.translate import try_parse_float, try_parse_int, try_round_float
 
 FileSizeInfo = namedtuple('FileSizeInfo', ['file_sizes', 'md5_sums'])
 
@@ -142,7 +141,7 @@ class ASFProduct:
 
     _default_browse_extensions = ('.png', '.jpg', '.jpeg')
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         self.meta = args.get('meta')
         self.umm = args.get('umm')
 
@@ -156,7 +155,7 @@ class ASFProduct:
     def __str__(self):
         return json.dumps(self.geojson(), indent=2, sort_keys=True)
 
-    def geojson(self) -> Dict:
+    def geojson(self) -> dict:
         """
         Returns ASFProduct object as a geojson formatted dictionary
         with `type`, `geometry`, and `properties` keys
@@ -233,7 +232,7 @@ class ASFProduct:
     def _get_additional_filenames_and_urls(
         self,
         default_filename: str = None,  # for subclasses without fileName in url (see S1BurstProduct implementation) # noqa F401
-    ) -> List[Tuple[str, str]]:
+    ) -> list[tuple[str, str]]:
         return [
             (self._parse_filename_from_url(url), url)
             for url in self.properties.get('additionalUrls', [])
@@ -245,7 +244,7 @@ class ASFProduct:
         return filename
 
     def stack(
-        self, opts: ASFSearchOptions = None, useSubclass: Type['ASFProduct'] = None
+        self, opts: ASFSearchOptions = None, useSubclass: type['ASFProduct'] = None
     ) -> ASFSearchResults:
         """
         Builds a baseline stack from this product.
@@ -279,8 +278,8 @@ class ASFProduct:
         return None
 
     def _get_access_urls(
-        self, url_types: List[str] = ['GET DATA', 'EXTENDED METADATA']
-    ) -> List[str]:
+        self, url_types: list[str] = ['GET DATA', 'EXTENDED METADATA']
+    ) -> list[str]:
         accessUrls = []
 
         for url_type in url_types:
@@ -289,17 +288,17 @@ class ASFProduct:
 
         return sorted(list(set(accessUrls)))
 
-    def _get_urls(self) -> List[str]:
+    def _get_urls(self) -> list[str]:
         """Finds and returns all umm urls"""
         urls = self._get_access_urls(self._url_types)
         return [url for url in urls if not url.startswith('s3://')]
 
-    def _get_s3_uris(self) -> List[str]:
+    def _get_s3_uris(self) -> list[str]:
         """Finds and returns all umm S3 direct access uris"""
         s3_urls = self._get_access_urls(self._url_types)
         return [url for url in s3_urls if url.startswith('s3://')]
 
-    def _get_additional_urls(self) -> List[str]:
+    def _get_additional_urls(self) -> list[str]:
         """Finds and returns all non-md5/image urls and filters out the existing `url` property"""
         access_urls = self._get_urls()
         return [
@@ -313,7 +312,7 @@ class ASFProduct:
 
     def find_urls(
         self, extension: str = None, pattern: str = r'.*', directAccess: bool = False
-    ) -> List[str]:
+    ) -> list[str]:
         """
         Searches for all urls matching a given extension and/or pattern
         param extension: the file extension to search for. (Defaults to `None`)
@@ -362,14 +361,14 @@ class ASFProduct:
 
         return remotezip(self.properties['url'], session=session)
 
-    def _read_umm_property(self, umm: Dict, mapping: Dict) -> Any:
+    def _read_umm_property(self, umm: dict, mapping: dict) -> Any:
         value = self.umm_get(umm, *mapping['path'])
         if mapping.get('cast') is None:
             return value
 
         return self.umm_cast(mapping['cast'], value)
 
-    def _get_geometry(self, item: Dict):
+    def _get_geometry(self, item: dict):
         """Helper method that creates a geometry context dictionary.
         Meant primarily for NISARProduct to override for dateline multipolygon parsing.
         """
@@ -384,7 +383,7 @@ class ASFProduct:
 
         return geometry
 
-    def translate_product(self, item: Dict) -> Dict:
+    def translate_product(self, item: dict) -> dict:
         """
         Generates `properties` and `geometry` from the CMR UMM response
         """
@@ -414,7 +413,7 @@ class ASFProduct:
 
         return {'geometry': geometry, 'properties': properties, 'type': 'Feature'}
 
-    def get_sort_keys(self) -> Tuple[str, str]:
+    def get_sort_keys(self) -> tuple[str, str]:
         """
         Returns tuple of primary and secondary date values used for sorting final search results
         Any subclasses must return string for final `sort()` to work
@@ -495,7 +494,7 @@ class ASFProduct:
 
     @final
     @staticmethod
-    def umm_get(item: Dict, *args):
+    def umm_get(item: dict, *args):
         """
         Used to search for values in CMR UMM
 
@@ -579,7 +578,7 @@ class ASFProduct:
                 item = item[key] if key < len(item) else None
             elif isinstance(key, tuple):
                 (a, b) = key
-                if isinstance(b, List):
+                if isinstance(b, list):
                     output = []
                     b = b[0]
                     for child in item:
@@ -614,7 +613,7 @@ class ASFProduct:
             return None
 
     @staticmethod
-    def _is_subclass(item: Dict) -> bool:
+    def _is_subclass(item: dict) -> bool:
         """
         Used to determine which subclass to use for specific
         edge-cases when parsing results in search methods

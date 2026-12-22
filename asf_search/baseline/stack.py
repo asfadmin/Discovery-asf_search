@@ -1,6 +1,8 @@
-from asf_search import ASFProduct, ASFStackableProduct, ASFSearchResults
-from typing import Tuple, List, Union
+
 import pytz
+
+from asf_search import ASFProduct, ASFSearchResults, ASFStackableProduct
+
 from .calc import calculate_perpendicular_baselines
 
 try:
@@ -11,7 +13,7 @@ except ImportError:
 
 def get_baseline_from_stack(
     reference: ASFProduct, stack: ASFSearchResults
-) -> Tuple[ASFSearchResults, List[dict]]:
+) -> tuple[ASFSearchResults, list[dict]]:
     warnings = []
 
     if len(stack) == 0:
@@ -51,7 +53,7 @@ def _count_missing_state_vectors(stack) -> int:
     return len([scene for scene in stack if scene.baseline.get('noStateVectors')])
 
 
-def find_new_reference(stack: ASFSearchResults) -> Union[ASFProduct, None]:
+def find_new_reference(stack: ASFSearchResults) -> ASFProduct | None:
     for product in stack:
         if product.is_valid_reference():
             return product

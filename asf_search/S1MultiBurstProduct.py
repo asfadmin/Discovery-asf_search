@@ -1,14 +1,14 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import List, Literal, Optional
+from typing import Literal
 
-from asf_search import ASF_LOGGER
-from .ASFProduct import ASFProduct
 from asf_search.ASFSearchOptions import ASFSearchOptions
-from .search import geo_search, search
+
+from .ASFProduct import ASFProduct
 from .ASFSearchResults import ASFSearchResults
 from .baseline import get_baseline_from_stack
+from .search import geo_search, search
 
 try:
     from ciso8601 import parse_datetime
@@ -152,7 +152,7 @@ class S1MultiBurstProduct:
         self,
         multiburst_group: S1MultiBurstGroup = None,
         start_date: str = None,
-        geo_reference_bursts: List[ASFProduct] = None,
+        geo_reference_bursts: list[ASFProduct] = None,
     ):
         self.start_date = start_date
         if not multiburst_group and not geo_reference_bursts:
@@ -193,7 +193,7 @@ class S1MultiBurstProduct:
 
     def identify_geo_reference_bursts(
         self, multiburst_group: S1MultiBurstGroup
-    ) -> List[ASFProduct]:
+    ) -> list[ASFProduct]:
         """
         Returns one geographic reference product for each burst/subswath in multiburst_group,
         from the earliest acquisition date with complete coverage.
@@ -263,7 +263,7 @@ class S1MultiBurstProduct:
                 id = f'{id}{subswath[2]}'
         return f'{id[1:]}_{start_time}'
 
-    def stack(self, opts: Optional[ASFSearchOptions] = None) -> List[ASFSearchResults]:
+    def stack(self, opts: ASFSearchOptions | None = None) -> list[ASFSearchResults]:
         """
         Builds a baseline stack for each burst product in self.geo_reference_bursts.
 

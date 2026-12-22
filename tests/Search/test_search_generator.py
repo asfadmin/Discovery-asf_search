@@ -1,13 +1,10 @@
-from asf_search import ASFSearchOptions, ASFSearchResults
-from asf_search import INTERNAL
-from typing import List
-
 import math
 
-from asf_search.search import search_generator, preprocess_opts
+from asf_search import INTERNAL, ASFSearchOptions, ASFSearchResults
+from asf_search.search import preprocess_opts, search_generator
 
 
-def run_test_search_generator_multi(search_opts: List[ASFSearchOptions]):
+def run_test_search_generator_multi(search_opts: list[ASFSearchOptions]):
     queries = [search_generator(opts=opts) for opts in search_opts]
 
     expected_results_size = sum([opts.maxResults for opts in search_opts])

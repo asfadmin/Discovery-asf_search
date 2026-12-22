@@ -1,8 +1,8 @@
-from typing import Dict, List, Union
+
 from asf_search.CMR.MissionList import get_campaigns
 
 
-def campaigns(platform: str) -> List[str]:
+def campaigns(platform: str) -> list[str]:
     """
     Returns a list of campaign names for the given platform,
     each name being usable as a campaign for asf_search.search() and asf_search.geo_search()
@@ -32,7 +32,7 @@ def campaigns(platform: str) -> List[str]:
     return mission_names
 
 
-def _get_project_names(data: Union[Dict, List]) -> List[str]:
+def _get_project_names(data: dict | list) -> list[str]:
     """
     Recursively searches for campaign names
     under "Projects" key in CMR umm_json response
@@ -42,12 +42,12 @@ def _get_project_names(data: Union[Dict, List]) -> List[str]:
     :return: A list of found campaign names for the given platform
     """
     output = []
-    if isinstance(data, Dict):
+    if isinstance(data, dict):
         for key, value in data.items():
             if key == 'Projects':
                 return [list(item.values())[0] for item in value]
             output.extend(_get_project_names(value))
-    elif isinstance(data, List):
+    elif isinstance(data, list):
         for item in data:
             output.extend(_get_project_names(item))
 

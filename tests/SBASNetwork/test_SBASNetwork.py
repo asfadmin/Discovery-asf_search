@@ -1,11 +1,9 @@
-import copy
-from datetime import date
 import pickle
 from pathlib import Path
 
-from asf_search import SBASNetwork, get_existing_pair_from_dates
-
 import pytest
+
+from asf_search import SBASNetwork
 
 
 @pytest.fixture

@@ -1,15 +1,21 @@
-from typing import Dict, List
-from asf_search import ASFSearchOptions, ASFSession, FileDownloadType, search
+import os
+import pathlib
+from unittest.mock import patch
 
-from asf_search.exceptions import ASFAuthenticationError
-
+import nbformat
+import yaml
 from ASFProduct.test_ASFProduct import (
     run_test_ASFProduct,
     run_test_ASFProduct_download,
     run_test_product_get_stack_options,
     run_test_stack,
 )
-from ASFSearchOptions.test_ASFSearchOptions import run_test_ASFSearchOptions
+from ASFProduct.test_ASFSubproduct import run_test_ASFSubproduct
+from ASFSearchOptions.test_ASFSearchOptions import (
+    run_test_ASFSearchOptions,
+    run_test_ASFSearchOptions_validator,
+    run_test_validator_map_validate,
+)
 from ASFSearchResults.test_ASFSearchResults import (
     run_test_ASFSearchResults_intersection,
 )
@@ -19,14 +25,27 @@ from ASFSession.test_ASFSession import (
     run_auth_with_token,
     run_test_asf_session_rebuild_auth,
 )
+from BaselineSearch.Stack.test_stack import (
+    run_test_find_new_reference,
+    run_test_get_baseline_from_stack,
+    run_test_get_default_product_type,
+    run_test_valid_state_vectors,
+)
 from BaselineSearch.test_baseline_search import (
+    run_get_stack_opts_invalid_insarStackId,
+    run_test_calc_temporal_baselines,
+    run_test_get_preprocessed_stack_params,
+    run_test_get_unprocessed_stack_params,
     run_test_stack_from_id,
     run_test_stack_from_product,
-    run_test_calc_temporal_baselines,
-    run_get_stack_opts_invalid_insarStackId,
-    run_test_get_unprocessed_stack_params,
-    run_test_get_preprocessed_stack_params,
 )
+from CMR.test_MissionList import run_test_get_project_names
+from download.test_download import (
+    run_test_download_url,
+    run_test_download_url_auth_error,
+)
+from nbconvert.preprocessors import ExecutePreprocessor
+from pytest import raises
 from Search.test_search import (
     run_test_ASFSearchResults,
     run_test_build_subqueries,
@@ -41,48 +60,22 @@ from Search.test_search_generator import (
     run_test_search_generator,
     run_test_search_generator_multi,
 )
-from CMR.test_MissionList import run_test_get_project_names
-
-
-from pytest import raises
-from unittest.mock import patch
-
-import os
-import pathlib
-import yaml
-
+from Serialization.test_serialization import run_test_serialization
 from WKT.test_validate_wkt import (
     run_test_search_wkt_prep,
-    run_test_validate_wkt_get_shape_coords,
+    run_test_simplify_aoi,
     run_test_validate_wkt_clamp_geometry,
-    run_test_validate_wkt_valid_wkt,
     run_test_validate_wkt_convex_hull,
     run_test_validate_wkt_counter_clockwise_reorientation,
+    run_test_validate_wkt_get_shape_coords,
     run_test_validate_wkt_invalid_wkt_error,
     run_test_validate_wkt_merge_overlapping_geometry,
-    run_test_simplify_aoi,
+    run_test_validate_wkt_valid_wkt,
 )
-from ASFSearchOptions.test_ASFSearchOptions import (
-    run_test_ASFSearchOptions_validator,
-    run_test_validator_map_validate,
-)
-from BaselineSearch.Stack.test_stack import (
-    run_test_find_new_reference,
-    run_test_get_baseline_from_stack,
-    run_test_get_default_product_type,
-    run_test_valid_state_vectors,
-)
+
+from asf_search import ASFSearchOptions, ASFSession, FileDownloadType, search
+from asf_search.exceptions import ASFAuthenticationError
 from asf_search.search.search_generator import as_ASFProduct
-
-from download.test_download import (
-    run_test_download_url,
-    run_test_download_url_auth_error,
-)
-from Serialization.test_serialization import run_test_serialization
-import nbformat
-from nbconvert.preprocessors import ExecutePreprocessor
-
-from ASFProduct.test_ASFSubproduct import run_test_ASFSubproduct
 from tests.Search.test_collection_attributes import run_test_collection_attributes
 
 
@@ -441,7 +434,7 @@ def test_simplify_aoi(**args) -> None:
 def test_get_platform_campaign_names(**args) -> None:
     test_info = args['test_info']
     cmr_ummjson = get_resource(test_info['cmr_ummjson'])
-    campaigns: List[str] = get_resource(test_info['campaigns'])
+    campaigns: list[str] = get_resource(test_info['campaigns'])
 
     run_test_get_project_names(cmr_ummjson, campaigns)
 
@@ -640,7 +633,7 @@ def safe_load_tuple(param):
     as a security measure)
 
     """
-    if isinstance(param, Dict):
+    if isinstance(param, dict):
         if 'tuple' in param.keys():
             param = tuple(param['tuple'])
         elif 'range' in param.keys():
@@ -689,7 +682,7 @@ def get_resource(yml_file):
                     return yaml.safe_load(f)
                 except yaml.YAMLError as exc:
                     print(exc)
-    elif isinstance(yml_file, List):  # check if it's a list of yml files
+    elif isinstance(yml_file, list):  # check if it's a list of yml files
         if len(yml_file) > 0:
             if isinstance(yml_file[0], str):
                 if yml_file[0].endswith(('.yml', '.yaml')):

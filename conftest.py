@@ -1,9 +1,11 @@
 import argparse
-import pytest
 import os
-from asf_search.ASFSession import ASFSession
-from asf_search import S1MultiBurst, S1MultiBurstGroup, S1MultiBurstProduct
 from getpass import getpass
+
+import pytest
+
+from asf_search import S1MultiBurst, S1MultiBurstGroup, S1MultiBurstProduct
+from asf_search.ASFSession import ASFSession
 
 
 def string_to_session(user_input: str) -> ASFSession:
@@ -24,7 +26,7 @@ def set_should_auth_session(user_input: str) -> ASFSession:
                 session.auth_with_token(token=token)
             except Exception as exc:
                 raise argparse.ArgumentTypeError(
-                    f"Unabled to authenticate with the given environment's `EDL_TOKEN` (token may need to be refreshed). Original exception: {str(exc)}"
+                    f"Unabled to authenticate with the given environment's `EDL_TOKEN` (token may need to be refreshed). Original exception: {exc!s}"
                 )
         else:
             raise argparse.ArgumentTypeError(

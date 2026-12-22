@@ -1,14 +1,12 @@
-from copy import copy
-from typing import Dict, Optional, Type
 import warnings
+from copy import copy
 
-from asf_search import ASFSession
+from asf_search import ASFSearchResults, ASFSession
 from asf_search.ASFProduct import ASFProduct
 from asf_search.ASFSearchOptions import ASFSearchOptions
-from asf_search.Products import S1Product
 from asf_search.CMR.translate import try_parse_float
-from asf_search.constants import PRODUCT_TYPE, DATASET, POLARIZATION, BEAMMODE
-from asf_search import ASFSearchResults
+from asf_search.constants import BEAMMODE, DATASET, POLARIZATION, PRODUCT_TYPE
+from asf_search.Products import S1Product
 
 try:
     from asf_enumeration import aria_s1_gunw
@@ -40,7 +38,7 @@ class ARIAS1GUNWProduct(S1Product):
         'ariaVersion': {'path': ['AdditionalAttributes', ('Name', 'VERSION'), 'Values', 0]},
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         self.properties['orbit'] = [orbit['OrbitNumber'] for orbit in self.properties['orbit']]
 
@@ -63,7 +61,7 @@ class ARIAS1GUNWProduct(S1Product):
                     self.properties['bytes'] = bytesMap['netCDF-4']['SizeInBytes']
                     self.properties['md5sum'] = bytesMap['netCDF-4']['Checksum']['Value']
 
-    def get_stack_opts(self, opts: Optional[ASFSearchOptions] = None) -> Optional[ASFSearchOptions]:
+    def get_stack_opts(self, opts: ASFSearchOptions | None = None) -> ASFSearchOptions | None:
         """
         Build search options that can be used to find an insar stack for this product
 
@@ -74,8 +72,8 @@ class ARIAS1GUNWProduct(S1Product):
 
     @staticmethod
     def get_stack_opts_for_frame(
-        frame_id: int, opts: Optional[ASFSearchOptions] = None
-    ) -> Optional[ASFSearchOptions]:
+        frame_id: int, opts: ASFSearchOptions | None = None
+    ) -> ASFSearchOptions | None:
         if aria_s1_gunw is None:
             warnings.warn(
                 "Failed to import asf-enumeration package. \
@@ -108,7 +106,7 @@ class ARIAS1GUNWProduct(S1Product):
         return PRODUCT_TYPE.SLC
 
     def stack(
-        self, opts: Optional[ASFSearchOptions] = None, useSubclass: Type['ASFProduct'] = None
+        self, opts: ASFSearchOptions | None = None, useSubclass: type['ASFProduct'] = None
     ) -> ASFSearchResults:
         from asf_search.baseline import get_baseline_from_stack
 
@@ -124,7 +122,7 @@ class ARIAS1GUNWProduct(S1Product):
         return target_stack
 
     @staticmethod
-    def _is_subclass(item: Dict) -> bool:
+    def _is_subclass(item: dict) -> bool:
         platform = ASFProduct.umm_get(item['umm'], 'Platforms', 0, 'ShortName')
         if platform in [
             'SENTINEL-1A',

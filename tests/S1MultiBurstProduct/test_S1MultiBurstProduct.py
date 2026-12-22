@@ -1,7 +1,8 @@
-import pytest
 import re
 
-from asf_search import S1MultiBurst, S1MultiBurstGroup, S1MultiBurstProduct, SBASNetwork
+import pytest
+
+from asf_search import S1MultiBurst, S1MultiBurstGroup, S1MultiBurstProduct
 
 
 def test_three_by_three_group(three_by_three_multiburst_group):

@@ -1,4 +1,4 @@
-from typing import Dict, Union
+
 from asf_search import ASFSession, ASFStackableProduct
 from asf_search.constants import PRODUCT_TYPE
 
@@ -17,11 +17,11 @@ class JERSProduct(ASFStackableProduct):
         'insarStackId': {'path': ['AdditionalAttributes', ('Name', 'INSAR_STACK_ID'), 'Values', 0]},
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """

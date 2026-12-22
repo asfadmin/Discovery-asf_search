@@ -1,16 +1,16 @@
+import importlib.util
 from datetime import datetime, timedelta
 from itertools import combinations
-import importlib.util
-import numpy as np
-from typing import Optional, List, Dict, Tuple, Union, NamedTuple
+from typing import NamedTuple
 
-from asf_search import ASF_LOGGER
+import numpy as np
+
 from .ASFProduct import ASFProduct
-from .S1MultiBurstProduct import S1MultiBurstProduct
-from .Pair import Pair
-from .Stack import Stack
 from .ASFSearchOptions import ASFSearchOptions
 from .ASFSearchResults import ASFSearchResults
+from .Pair import Pair
+from .S1MultiBurstProduct import S1MultiBurstProduct
+from .Stack import Stack
 
 try:
     from ciso8601 import parse_datetime
@@ -23,10 +23,10 @@ try:
         if importlib.util.find_spec(spec) is None:
             raise ImportError
 
-    import plotly.graph_objects as go
     import networkx as nx
-    from plotly.colors import sample_colorscale
     import pandas as pd
+    import plotly.graph_objects as go
+    from plotly.colors import sample_colorscale
 except ImportError:
     go = None
     nx = None
@@ -42,8 +42,8 @@ class S1MultiBurstSceneIDPair(NamedTuple):
     This is useful when ordering S1 multi-burst interferograms from HyP3
     """
 
-    reference: List[str]
-    secondary: List[str]
+    reference: list[str]
+    secondary: list[str]
 
 
 class SBASNetwork(Stack):
@@ -58,16 +58,16 @@ class SBASNetwork(Stack):
 
     def __init__(
         self,
-        geo_reference: Union[ASFProduct, S1MultiBurstProduct],
+        geo_reference: ASFProduct | S1MultiBurstProduct,
         *,
-        start_date: Optional[str] = None,
-        end_date: Optional[str] = None,
-        season: Tuple[int, int] = (1, 365),
+        start_date: str | None = None,
+        end_date: str | None = None,
+        season: tuple[int, int] = (1, 365),
         perpendicular_baseline: int = 400,
         inseason_temporal_baseline: int = 36,
         bridge_year_threshold: int = 0,
-        bridge_target_date: Optional[str] = None,
-        opts: Optional[ASFSearchOptions] = None,
+        bridge_target_date: str | None = None,
+        opts: ASFSearchOptions | None = None,
         allow_missing_state_vectors: bool = False,
     ):
         """
@@ -118,7 +118,7 @@ class SBASNetwork(Stack):
     @classmethod
     def from_geo_reference(
         cls,
-        geo_reference: Union[ASFProduct, S1MultiBurstProduct],
+        geo_reference: ASFProduct | S1MultiBurstProduct,
         **kwargs,
     ):
         """
@@ -133,11 +133,11 @@ class SBASNetwork(Stack):
     def from_search_results(
         cls,
         stack_search_results: ASFSearchResults,
-        season: Tuple[int, int] = (1, 365),
+        season: tuple[int, int] = (1, 365),
         perpendicular_baseline: int = 400,
         inseason_temporal_baseline: int = 36,
         bridge_year_threshold: int = 1,
-        bridge_target_date: Optional[str] = None,
+        bridge_target_date: str | None = None,
         allow_missing_state_vectors: bool = False,
     ):
         """
@@ -178,11 +178,11 @@ class SBASNetwork(Stack):
 
     def _set_network_parameters(
         self,
-        season: Tuple[int, int],
+        season: tuple[int, int],
         perpendicular_baseline: int,
         inseason_temporal_baseline: int,
         bridge_year_threshold: int,
-        bridge_target_date: Optional[str],
+        bridge_target_date: str | None,
         allow_missing_state_vectors: bool,
     ) -> None:
         self.season = season
@@ -222,8 +222,8 @@ class SBASNetwork(Stack):
         return pair.temporal_baseline.days <= maximum_temporal_baseline
 
     def _build_full_stack(
-        self, stack_search_results: Optional[ASFSearchResults] = None
-    ) -> List[Pair]:
+        self, stack_search_results: ASFSearchResults | None = None
+    ) -> list[Pair]:
         """
         Create self._full_stack, which involves performing a stack search
         of the georeference scene and creating a list of every possible Pair.
@@ -325,8 +325,8 @@ class SBASNetwork(Stack):
         self.remove_list = remove_list
 
     def get_scene_ids(
-        self, pair_list: Optional[List[Pair]] = None
-    ) -> Union[List[Tuple[List[str], List[str]]], List[Tuple[str, str]]]:
+        self, pair_list: list[Pair] | None = None
+    ) -> list[tuple[list[str], list[str]]] | list[tuple[str, str]]:
         """
         Overrides Stack.get_scene_ids
 
@@ -515,8 +515,8 @@ class SBASNetwork(Stack):
     def build_plot_header_text(
         self,
         plot_geo_ref: ASFProduct,
-        largest_network: List[Pair],
-        pair_list: Union[List[Pair], None],
+        largest_network: list[Pair],
+        pair_list: list[Pair] | None,
     ) -> str:
         """
         Used for SBASNetwork plotting. Creates the header text for a SBASNetwork plot
@@ -553,7 +553,7 @@ class SBASNetwork(Stack):
             )
         return plot_header_text
 
-    def plot(self, pair_list: Optional[List[Pair]] = None):
+    def plot(self, pair_list: list[Pair] | None = None):
         """
         Plot the SBAS network(s). Accepts a pair_list or a list of pair_lists.
         The largest network is plotted in blue; others are plotted in distinct colors.
@@ -633,7 +633,7 @@ class SBASNetwork(Stack):
         fig.show()
 
 
-def get_n_colors(n: int, colorscale: str = 'Rainbow', alpha: float = 0.4) -> List[str]:
+def get_n_colors(n: int, colorscale: str = 'Rainbow', alpha: float = 0.4) -> list[str]:
     """
     Used for SBASNetwork plotting. Creates an n-length list of rgba colors from a plotly colorscale
 
@@ -655,7 +655,7 @@ def get_n_colors(n: int, colorscale: str = 'Rainbow', alpha: float = 0.4) -> Lis
     return rgba_colors
 
 
-def build_node_products(pair_lists: List[List[Pair]]) -> Dict[str, ASFProduct]:
+def build_node_products(pair_lists: list[list[Pair]]) -> dict[str, ASFProduct]:
     """
     Used for SBASNetwrok plotting. Builds a dictionary of all ASFProducts in
     a list of lists of Pairs
@@ -718,7 +718,7 @@ def get_node_positions(digraph, plot_geo_ref, node_products):
     return node_x_positions, node_y_positions
 
 
-def get_pair_lists_date_range(pair_lists: List[List[Pair]]) -> Tuple[str, str]:
+def get_pair_lists_date_range(pair_lists: list[list[Pair]]) -> tuple[str, str]:
     """
     Used for SBASNetwork plotting. Finds the acquisition date range from a list
     of lists of Pairs
@@ -740,7 +740,7 @@ def get_pair_lists_date_range(pair_lists: List[List[Pair]]) -> Tuple[str, str]:
     return start_date_str, end_date_str
 
 
-def julian_to_month_day(ref_product: ASFProduct, julian_tuple: Tuple[int, int]) -> Tuple[str, str]:
+def julian_to_month_day(ref_product: ASFProduct, julian_tuple: tuple[int, int]) -> tuple[str, str]:
     """
     Used for SBASNetwork plotting. Converts a tuple of julian days to month-day strings
 

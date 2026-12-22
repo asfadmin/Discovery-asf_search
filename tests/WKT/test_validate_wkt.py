@@ -1,21 +1,20 @@
 from numbers import Number
+
 import pytest
-from typing import List
-
-from shapely.wkt import loads
 from shapely.geometry.base import BaseMultipartGeometry
+from shapely.wkt import loads
 
+from asf_search.exceptions import ASFWKTError
 from asf_search.WKT.validate_wkt import (
-    validate_wkt,
-    _search_wkt_prep,
+    _counter_clockwise_reorientation,
     _get_clamped_and_wrapped_geometry,
     _get_convex_hull,
-    _merge_overlapping_geometry,
-    _counter_clockwise_reorientation,
-    _simplify_aoi,
     _get_shape_coords,
+    _merge_overlapping_geometry,
+    _search_wkt_prep,
+    _simplify_aoi,
+    validate_wkt,
 )
-from asf_search.exceptions import ASFWKTError
 
 
 def run_test_validate_wkt_invalid_wkt_error(wkt: str):
@@ -68,7 +67,7 @@ def run_test_validate_wkt_counter_clockwise_reorientation(wkt: str, cc_wkt: str)
     assert cc_wkt == _counter_clockwise_reorientation(shape)[0].wkt
 
 
-def run_test_validate_wkt_get_shape_coords(wkt: str, coords: List[Number]):
+def run_test_validate_wkt_get_shape_coords(wkt: str, coords: list[Number]):
     shape = loads(wkt)
     shape_coords = [[coord[0], coord[1]] for coord in _get_shape_coords(shape)]
 
@@ -92,7 +91,7 @@ def run_test_search_wkt_prep(wkt: str):
     assert shape.wkt == wkt
 
 
-def run_test_simplify_aoi(wkt: str, simplified: str, repairs: List[str]):
+def run_test_simplify_aoi(wkt: str, simplified: str, repairs: list[str]):
     shape = loads(wkt)
     resp, shape_repairs = _simplify_aoi(shape)
 

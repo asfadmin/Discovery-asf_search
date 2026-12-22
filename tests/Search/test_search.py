@@ -1,23 +1,21 @@
 from numbers import Number
-from asf_search import ASFProduct, ASFSearchOptions
-from asf_search import ASFSession
-# from asf_search.CMR.translate import get
 
+import requests
+import requests_mock
+from pytest import raises, warns
+
+# from asf_search.CMR.translate import get
 from tenacity import retry, retry_if_exception_type, stop_after_attempt
-from asf_search import ASF_LOGGER
+
+from asf_search import ASF_LOGGER, ASFProduct, ASFSearchOptions, ASFSession
 from asf_search.ASFSearchOptions.validator_map import validator_map
+from asf_search.ASFSearchResults import ASFSearchResults
+from asf_search.CMR import dataset_collections
 from asf_search.CMR.subquery import build_subqueries
 from asf_search.CMR.translate import try_parse_date
 from asf_search.constants import INTERNAL
 from asf_search.exceptions import ASFSearchError
-from asf_search.search import search, granule_search, product_search
-from asf_search.ASFSearchResults import ASFSearchResults
-from asf_search.CMR import dataset_collections
-from pytest import raises, warns
-from typing import List
-import requests
-import requests_mock
-
+from asf_search.search import granule_search, product_search, search
 from asf_search.search.search_generator import as_ASFProduct, preprocess_opts
 
 SEARCHAPI_URL = 'https://api.daac.asf.alaska.edu'
@@ -146,7 +144,7 @@ def run_test_search_http_error(search_parameters, status_code: Number, report: s
             search(opts=searchOptions)
 
 
-def run_test_dataset_search(datasets: List):
+def run_test_dataset_search(datasets: list):
     if any(dataset for dataset in datasets if dataset_collections.get(dataset) is None):
         with raises(ValueError):
             search(dataset=datasets, maxResults=1)
@@ -177,7 +175,7 @@ def run_test_dataset_search(datasets: List):
                 assert shortName in valid_short_names
 
 
-def run_test_build_subqueries(params: ASFSearchOptions, expected: List):
+def run_test_build_subqueries(params: ASFSearchOptions, expected: list):
     # mainly for getting platform aliases
     preprocess_opts(params)
     actual = build_subqueries(params)
@@ -207,7 +205,7 @@ def run_test_keyword_aliasing_results(params: ASFSearchOptions):
     try:
         api_response = query_endpoint(dict(params))
     except requests.ReadTimeout:
-        ASF_LOGGER.warn(f'SearchAPI timed out, skipping test for params {str(params)}')
+        ASF_LOGGER.warn(f'SearchAPI timed out, skipping test for params {params!s}')
         return
 
     api_results = api_response['results']
@@ -229,7 +227,6 @@ def _convert_nested_lists_to_ranges(param_value):
         (param_value[0], param_value[1]) if isinstance(param_value, list) else param_value
         for param_value in param_value
     ]
-    pass
 
 
 def run_test_granule_search_patterns(params: dict, output: dict):

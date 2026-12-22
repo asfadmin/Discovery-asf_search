@@ -1,21 +1,21 @@
-from typing import List, Tuple
 import itertools
 from copy import copy
 
+from numpy import intersect1d, union1d
+
 from asf_search.ASFSearchOptions import ASFSearchOptions
-from asf_search.constants import CMR_PAGE_SIZE
 from asf_search.CMR.datasets import (
     NISAR_PRODUCT_TYPES,
     collections_by_processing_level,
     collections_per_platform,
-    get_short_name_alias,
     get_dataset_short_names,
     get_nisar_collection_by_maturity,
+    get_short_name_alias,
 )
-from numpy import intersect1d, union1d
+from asf_search.constants import CMR_PAGE_SIZE
 
 
-def build_subqueries(opts: ASFSearchOptions) -> List[ASFSearchOptions]:
+def build_subqueries(opts: ASFSearchOptions) -> list[ASFSearchOptions]:
     """
     Build a list of sub-queries using the cartesian product
     of all the list parameters described by opts
@@ -74,7 +74,7 @@ def build_subqueries(opts: ASFSearchOptions) -> List[ASFSearchOptions]:
 
 
 def _build_subquery(
-    query: List[Tuple[dict]], opts: ASFSearchOptions, list_params: dict
+    query: list[tuple[dict]], opts: ASFSearchOptions, list_params: dict
 ) -> ASFSearchOptions:
     """
     Composes query dict and list params into new ASFSearchOptions object
@@ -115,7 +115,7 @@ def get_keyword_short_names(
     aliased_keywords = []
 
     if use_collection_alias:
-        alias_processing_levels = 'processingLevel' in params.keys() and not includes_nisar_products
+        alias_processing_levels = 'processingLevel' in params and not includes_nisar_products
         if alias_processing_levels:
             collections = get_short_name_alias(
                 params.get('processingLevel'), collections_by_processing_level
@@ -123,7 +123,7 @@ def get_keyword_short_names(
             if len(collections):
                 aliased_keywords.append('processingLevel')
 
-        alias_platforms = 'platform' in params.keys()
+        alias_platforms = 'platform' in params
         if alias_platforms:
             platform_concept_ids = get_short_name_alias(
                 [platform.upper() for platform in params.get('platform')],
@@ -136,18 +136,18 @@ def get_keyword_short_names(
             # processingLevel isn't part of the given platform. Drop aliased keywords so we don't search on zero collections
             aliased_keywords = []
 
-    if 'dataset' in params.keys():
+    if 'dataset' in params:
         aliased_keywords.append('dataset')
         dataset_concept_ids = get_dataset_short_names(params.get('dataset'))
         collections = _get_intersection(dataset_concept_ids, collections)
-    if 'dataMaturity' in params.keys():
+    if 'dataMaturity' in params:
         collections = _get_intersection(
             get_nisar_collection_by_maturity(params.get('dataMaturity')), collections
         )
     return collections, aliased_keywords
 
 
-def _get_intersection(keyword_concept_ids: List[str], intersecting_ids: List[str]) -> List[str]:
+def _get_intersection(keyword_concept_ids: list[str], intersecting_ids: list[str]) -> list[str]:
     """
     Returns the intersection between two lists. If the second list is empty the first list
     is return unchaged
@@ -158,7 +158,7 @@ def _get_intersection(keyword_concept_ids: List[str], intersecting_ids: List[str
     return keyword_concept_ids
 
 
-def chunk_list(source: List, n: int) -> List:
+def chunk_list(source: list, n: int) -> list:
     """
     Breaks a longer list into a list of lists, each of length n
 
@@ -176,7 +176,7 @@ def cartesian_product(params):
     return p
 
 
-def format_query_params(params) -> List[List[dict]]:
+def format_query_params(params) -> list[list[dict]]:
     listed_params = []
 
     for param_name, param_val in params.items():
@@ -186,7 +186,7 @@ def format_query_params(params) -> List[List[dict]]:
     return listed_params
 
 
-def translate_param(param_name, param_val) -> List[dict]:
+def translate_param(param_name, param_val) -> list[dict]:
     param_list = []
 
     if not isinstance(param_val, list):

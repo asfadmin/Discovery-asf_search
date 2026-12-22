@@ -1,11 +1,11 @@
 import csv
+import inspect
 import os
 from types import GeneratorType
 from urllib import parse
-from asf_search import ASF_LOGGER
 
+from asf_search import ASF_LOGGER
 from asf_search.export.export_translators import ASFSearchResults_to_properties_list
-import inspect
 
 extra_csv_fields = [
     ('sceneDate', ['AdditionalAttributes', ('Name', 'ACQUISITION_DATE'), 'Values', 0]),
@@ -138,7 +138,7 @@ class CSVStreamArray(list):
                 bytes_entry = p['bytes'].get(file_name)
                 if bytes_entry is not None:
                     size_mb = bytes_entry['bytes'] / 1000000
-                p['sizeMB'] = str(size_mb) if size_mb < 0.01 else '{:10.2f}'.format(size_mb)
+                p['sizeMB'] = str(size_mb) if size_mb < 0.01 else f'{size_mb:10.2f}'
 
         return {
             'Granule Name': p.get('sceneName'),
