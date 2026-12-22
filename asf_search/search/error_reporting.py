@@ -1,7 +1,6 @@
-from asf_search import ASF_LOGGER, ASFSearchOptions
-from asf_search import INTERNAL
 import requests
 
+from asf_search import ASF_LOGGER, INTERNAL, ASFSearchOptions
 
 
 def report_search_error(search_options: ASFSearchOptions, message: str):
@@ -22,7 +21,7 @@ def report_search_error(search_options: ASFSearchOptions, message: str):
     search_options_list = '\n'.join(
         [f'\t{option}: {key}' for option, key in dict(search_options).items()]
     )
-    message = f'Error Message: {str(message)}\nUser Agent: {user_agent} \
+    message = f'Error Message: {message!s}\nUser Agent: {user_agent} \
     \nSearch Options: {{\n{search_options_list}\n}}'
 
     response = requests.post(
@@ -36,15 +35,15 @@ def report_search_error(search_options: ASFSearchOptions, message: str):
         ASF_LOGGER.error(
             'asf-search failed to automatically report an error,'
             'if you have any questions email uso@asf.alaska.edu'
-            f"\nError Text: HTTP {response.status_code}: {response.json()['errors']}"
+            f'\nError Text: HTTP {response.status_code}: {response.json()["errors"]}'
         )
         return
     if response.status_code == 200:
         ASF_LOGGER.error(
-            (
+            
                 'The asf-search module ecountered an error with CMR,'
                 'and the following message was automatically reported to ASF:'
                 '\n\n"\nmessage\n"'
                 'If you have any questions email uso@asf.alaska.edu'
-            )
+            
         )

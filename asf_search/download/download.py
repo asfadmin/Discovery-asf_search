@@ -1,14 +1,15 @@
-from typing import Iterable
-from multiprocessing import Pool
 import os.path
+import warnings
+from collections.abc import Iterable
+from multiprocessing import Pool
 from urllib import parse
+
 from requests import Response
 from requests.exceptions import HTTPError
-import warnings
+from tenacity import retry, retry_if_result, stop_after_delay, wait_fixed
 
-from asf_search.exceptions import ASFAuthenticationError, ASFDownloadError
 from asf_search import ASFSession
-from tenacity import retry, stop_after_delay, retry_if_result, wait_fixed
+from asf_search.exceptions import ASFAuthenticationError, ASFDownloadError
 
 try:
     from remotezip import RemoteZip
@@ -72,8 +73,7 @@ def download_url(url: str, path: str, filename: str = None, session: ASFSession 
     response = _try_get_response(session=session, url=url)
 
     with open(os.path.join(path, filename), 'wb') as f:
-        for chunk in response.iter_content(chunk_size=8192):
-            f.write(chunk)
+        f.writelines(response.iter_content(chunk_size=8192))
 
 
 def remotezip(url: str, session: ASFSession) -> 'RemoteZip':  # type: ignore # noqa: F821

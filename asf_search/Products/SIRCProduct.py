@@ -1,4 +1,4 @@
-from typing import Dict
+
 from asf_search import ASFProduct, ASFSession
 
 
@@ -15,5 +15,5 @@ class SIRCProduct(ASFProduct):
         'beamModeType': {'path': ['AdditionalAttributes', ('Name', 'BEAM_MODE_TYPE'), 'Values', 0]},
     }
 
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)

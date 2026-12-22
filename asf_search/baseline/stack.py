@@ -1,6 +1,8 @@
-from asf_search import ASFProduct, ASFStackableProduct, ASFSearchResults
-from typing import Tuple, List, Union
+
 import pytz
+
+from asf_search import ASFProduct, ASFSearchResults, ASFStackableProduct
+
 from .calc import calculate_perpendicular_baselines
 
 try:
@@ -8,19 +10,20 @@ try:
 except ImportError:
     from dateutil.parser import parse as parse_datetime
 
+
 def get_baseline_from_stack(
     reference: ASFProduct, stack: ASFSearchResults
-) -> Tuple[ASFSearchResults, List[dict]]:
+) -> tuple[ASFSearchResults, list[dict]]:
     warnings = []
 
     if len(stack) == 0:
-        raise ValueError("No products found matching stack parameters")
+        raise ValueError('No products found matching stack parameters')
 
     stack = [
         product
         for product in stack
-        if not product.properties.get("processingLevel", '').lower().startswith("metadata") and
-        product.baseline is not None
+        if not product.properties.get('processingLevel', '').lower().startswith('metadata')
+        and product.baseline is not None
     ]
     reference, stack, reference_warnings = check_reference(reference, stack)
 
@@ -32,16 +35,13 @@ def get_baseline_from_stack(
     if reference.baseline_type == ASFStackableProduct.BaselineCalcType.PRE_CALCULATED:
         stack = offset_perpendicular_baselines(reference, stack)
     else:
-        stack = calculate_perpendicular_baselines(
-            reference.properties["sceneName"], stack
-        )
+        stack = calculate_perpendicular_baselines(reference.properties['sceneName'], stack)
 
         missing_state_vectors = _count_missing_state_vectors(stack)
         if missing_state_vectors > 0:
             warnings.append(
                 {
-                    "MISSING STATE VECTORS":
-                    f'{missing_state_vectors} scenes in stack missing State Vectors, '
+                    'MISSING STATE VECTORS': f'{missing_state_vectors} scenes in stack missing State Vectors, '
                     'perpendicular baseline not calculated for these scenes'
                 }
             )
@@ -50,10 +50,10 @@ def get_baseline_from_stack(
 
 
 def _count_missing_state_vectors(stack) -> int:
-    return len([scene for scene in stack if scene.baseline.get("noStateVectors")])
+    return len([scene for scene in stack if scene.baseline.get('noStateVectors')])
 
 
-def find_new_reference(stack: ASFSearchResults) -> Union[ASFProduct, None]:
+def find_new_reference(stack: ASFSearchResults) -> ASFProduct | None:
     for product in stack:
         if product.is_valid_reference():
             return product
@@ -62,14 +62,13 @@ def find_new_reference(stack: ASFSearchResults) -> Union[ASFProduct, None]:
 
 def check_reference(reference: ASFProduct, stack: ASFSearchResults):
     warnings = None
-    if reference.properties["sceneName"] not in [
-        product.properties["sceneName"] for product in stack
+    if reference.properties['sceneName'] not in [
+        product.properties['sceneName'] for product in stack
     ]:  # Somehow the reference we built the stack from is missing?! Just pick one
         reference = stack[0]
         warnings = [
             {
-                'NEW_REFERENCE':
-                'A new reference scene had to be selected in order to calculate baseline values.'
+                'NEW_REFERENCE': 'A new reference scene had to be selected in order to calculate baseline values.'
             }
         ]
 
@@ -78,9 +77,7 @@ def check_reference(reference: ASFProduct, stack: ASFSearchResults):
     if not reference.is_valid_reference():
         reference = find_new_reference(stack)
         if reference is None:
-            raise ValueError(
-                "No valid state vectors on any scenes in stack, this is fatal"
-            )
+            raise ValueError('No valid state vectors on any scenes in stack, this is fatal')
 
     return reference, stack, warnings
 
@@ -94,15 +91,15 @@ def calculate_temporal_baselines(reference: ASFProduct, stack: ASFSearchResults)
     :param stack: The stack to operate on.
     :return: None, as the operation occurs in-place on the stack provided.
     """
-    reference_time = parse_datetime(reference.properties["startTime"])
+    reference_time = parse_datetime(reference.properties['startTime'])
     if reference_time.tzinfo is None:
         reference_time = pytz.utc.localize(reference_time)
 
     for secondary in stack:
-        secondary_time = parse_datetime(secondary.properties["startTime"])
+        secondary_time = parse_datetime(secondary.properties['startTime'])
         if secondary_time.tzinfo is None:
             secondary_time = pytz.utc.localize(secondary_time)
-        secondary.properties["temporalBaseline"] = (
+        secondary.properties['temporalBaseline'] = (
             secondary_time.date() - reference_time.date()
         ).days
 
@@ -110,11 +107,11 @@ def calculate_temporal_baselines(reference: ASFProduct, stack: ASFSearchResults)
 
 
 def offset_perpendicular_baselines(reference: ASFProduct, stack: ASFSearchResults):
-    reference_offset = float(reference.baseline["insarBaseline"])
+    reference_offset = float(reference.baseline['insarBaseline'])
 
     for product in stack:
-        product.properties["perpendicularBaseline"] = round(
-            float(product.baseline["insarBaseline"]) - reference_offset
+        product.properties['perpendicularBaseline'] = round(
+            float(product.baseline['insarBaseline']) - reference_offset
         )
 
     return stack

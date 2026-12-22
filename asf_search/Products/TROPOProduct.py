@@ -24,7 +24,7 @@ class TROPOProduct(ASFProduct):
             'path': ['AdditionalAttributes', ('Name', 'PRODUCT_TYPE'), 'Values', 0]
         },
         'bytes': {'path': ['DataGranule', 'ArchiveAndDistributionInformation']},
-        'collectionName': {'path': ["CollectionReference", "ShortName"]},
+        'collectionName': {'path': ['CollectionReference', 'ShortName']},
     }
 
     def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
@@ -33,7 +33,9 @@ class TROPOProduct(ASFProduct):
         if self.properties['processingLevel'] == PRODUCT_TYPE.TROPO_ZENITH:
             self.umm_get(self.umm, 'AdditionalAttributes', ('Name', 'PRODUCT_VERSION'), 'values')
         elif self.properties['processingLevel'] == PRODUCT_TYPE.ECMWF_TROPO:
-            self.properties['startTime'] = self.umm_cast(try_parse_date, self.umm_get(self.umm, 'TemporalExtent', 'SingleDateTime'))
+            self.properties['startTime'] = self.umm_cast(
+                try_parse_date, self.umm_get(self.umm, 'TemporalExtent', 'SingleDateTime')
+            )
             self.properties['stopTime'] = self.properties['startTime']
 
         bytes_mapping = {
@@ -47,8 +49,12 @@ class TROPOProduct(ASFProduct):
         self.properties['bytes'] = bytes_mapping
         self.properties['md5sum'] = md5sum_mapping
 
-        self.properties['browse'] = [url for url in self._get_urls() if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')]
+        self.properties['browse'] = [
+            url
+            for url in self._get_urls()
+            if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')
+        ]
         self.properties['additionalUrls'] = self._get_additional_urls()
         self.properties['s3Urls'] = self._get_s3_uris()
-        
-        self.properties["conceptID"] = self.umm_get(self.meta, "collection-concept-id")
+
+        self.properties['conceptID'] = self.umm_get(self.meta, 'collection-concept-id')

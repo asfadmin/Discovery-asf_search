@@ -1,13 +1,13 @@
-from typing import List
 from numbers import Number
-from asf_search.baseline.stack import find_new_reference, get_baseline_from_stack
-from asf_search import ASFProduct, ASFSearchResults, ASFSession, ASFStackableProduct
-from asf_search.search.search_generator import as_ASFProduct
 
 import pytest
 
+from asf_search import ASFProduct, ASFSearchResults, ASFSession, ASFStackableProduct
+from asf_search.baseline.stack import find_new_reference, get_baseline_from_stack
+from asf_search.search.search_generator import as_ASFProduct
 
-def run_test_find_new_reference(stack: List, output_index: Number) -> None:
+
+def run_test_find_new_reference(stack: list, output_index: Number) -> None:
     """
     Test asf_search.baseline.stack.find_new_reference
     """

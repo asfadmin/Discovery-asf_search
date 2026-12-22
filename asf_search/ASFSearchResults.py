@@ -1,16 +1,14 @@
+import json
 from collections import UserList
 from multiprocessing import Pool
-import json
-from typing import List
-from asf_search import ASFSession, ASFSearchOptions
+
+from asf_search import ASF_LOGGER, ASFSearchOptions, ASFSession
 from asf_search.download.file_download_type import FileDownloadType
 from asf_search.exceptions import ASFSearchError
-
-from asf_search import ASF_LOGGER
 from asf_search.export.csv import results_to_csv
+from asf_search.export.json import results_to_json
 from asf_search.export.jsonlite import results_to_jsonlite
 from asf_search.export.jsonlite2 import results_to_jsonlite2
-from asf_search.export.json import results_to_json
 from asf_search.export.kml import results_to_kml
 from asf_search.export.metalink import results_to_metalink
 
@@ -47,7 +45,9 @@ class ASFSearchResults(UserList):
     def jsonlite2(self):
         return results_to_jsonlite2(self)
 
-    def find_urls(self, extension: str = None, pattern: str = r'.*', directAccess: bool = False) -> List[str]:
+    def find_urls(
+        self, extension: str = None, pattern: str = r'.*', directAccess: bool = False
+    ) -> list[str]:
         """Returns a flat list of all https or s3 urls from all results matching an extension and/or regex pattern
         param extension: the file extension to search for. (Defaults to `None`)
             - Example: '.tiff'
@@ -58,10 +58,12 @@ class ASFSearchResults(UserList):
         urls = []
 
         for product in self:
-            urls.extend(product.find_urls(extension=extension, pattern=pattern, directAccess=directAccess))
-        
+            urls.extend(
+                product.find_urls(extension=extension, pattern=pattern, directAccess=directAccess)
+            )
+
         return sorted(list(set(urls)))
-    
+
     def __str__(self):
         return json.dumps(self.geojson(), indent=2, sort_keys=True)
 

@@ -77,7 +77,7 @@ class MetalinkStreamArray(list):
                 md5_entry = p['md5sum'].get(file_name)
                 h = ETree.Element('hash', {'type': 'md5'})
                 if md5_entry is not None:
-                    h.text=md5_entry
+                    h.text = md5_entry
                     verification.append(h)
             else:
                 h = ETree.Element('hash', {'type': 'md5'})
@@ -92,7 +92,7 @@ class MetalinkStreamArray(list):
                 file_name = os.path.basename(a.path)
                 bytes_entry = p['bytes'].get(file_name)
                 if bytes_entry is not None:
-                    size.text=str(bytes_entry['bytes'])
+                    size.text = str(bytes_entry['bytes'])
                 else:
                     size.text = str(p['bytes'])
             else:

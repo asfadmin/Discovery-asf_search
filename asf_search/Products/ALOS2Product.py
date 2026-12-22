@@ -24,7 +24,8 @@ class ALOS2Product(ASFStackableProduct):
         'center_lon': {
             'path': ['AdditionalAttributes', ('Name', 'CENTER_LON'), 'Values', 0],
             'cast': try_parse_float,
-        },'faradayRotation': {
+        },
+        'faradayRotation': {
             'path': ['AdditionalAttributes', ('Name', 'FARADAY_ROTATION'), 'Values', 0],
             'cast': try_parse_float,
         },
@@ -44,14 +45,13 @@ class ALOS2Product(ASFStackableProduct):
 
     baseline_type = ASFStackableProduct.BaselineCalcType.CALCULATED
 
-
     def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
-        self.properties.pop("md5sum")
-        self.properties.pop("granuleType")
-        self.properties.pop("processingLevel")
+        self.properties.pop('md5sum')
+        self.properties.pop('granuleType')
+        self.properties.pop('processingLevel')
 
-        self.properties["s3Urls"] = self._get_s3_uris()
+        self.properties['s3Urls'] = self._get_s3_uris()
 
         self.baseline = self.get_baseline_calc_properties()
 
@@ -75,7 +75,7 @@ class ALOS2Product(ASFStackableProduct):
         stack_opts.flightDirection = self.properties['flightDirection']
         stack_opts.relativeOrbit = [int(self.properties['pathNumber'])]  # path
         stack_opts.dataset = 'ALOS-2'
-        
+
         if any(e in ['HH', 'HH+HV'] for e in self.properties['polarization']):
             stack_opts.polarization = ['HH', 'HH+HV']
         else:

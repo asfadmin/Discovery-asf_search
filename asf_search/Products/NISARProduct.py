@@ -1,47 +1,72 @@
-from shapely import unary_union, multipolygons
-from typing import Dict, Tuple, Union
-from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
-from asf_search.CMR.translate import try_parse_frame_coverage, try_parse_bool, try_parse_int
-from asf_search.WKT.validate_wkt import _counter_clockwise_reorientation
-from shapely.geometry import shape, MultiPolygon
+
+from shapely import multipolygons, unary_union
+from shapely.geometry import MultiPolygon, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform
+
+from asf_search import ASFSearchOptions, ASFSession, ASFStackableProduct
+from asf_search.CMR.translate import try_parse_bool, try_parse_frame_coverage, try_parse_int
+from asf_search.WKT.validate_wkt import _counter_clockwise_reorientation
+
+
 class NISARProduct(ASFStackableProduct):
     """
     Used for NISAR dataset products
 
     ASF Dataset Documentation Page: https://asf.alaska.edu/nisar/
     """
+
     _base_properties = {
         **ASFStackableProduct._base_properties,
         'frameNumber': {
             'path': ['AdditionalAttributes', ('Name', 'FRAME_NUMBER'), 'Values', 0],
             'cast': try_parse_int,
         },  # Sentinel, ALOSm and NISAR product alt for frameNumber (ESA_FRAME)
-        'pathNumber': { # AKA trackNumber, AKA relativeOrbit
+        'pathNumber': {  # AKA trackNumber, AKA relativeOrbit
             'path': ['AdditionalAttributes', ('Name', 'TRACK_NUMBER'), 'Values', 0],
             'cast': try_parse_int,
         },
         'pgeVersion': {'path': ['PGEVersionClass', 'PGEVersion']},
         'crid': {'path': ['DataGranule', 'Identifiers', ('IdentifierType', 'CRID'), 'Identifier']},
-        'mainBandPolarization': {'path': ['AdditionalAttributes', ('Name', 'FREQUENCY_A_POLARIZATION'), 'Values']},
-        'sideBandPolarization': {'path': ['AdditionalAttributes', ('Name', 'FREQUENCY_B_POLARIZATION'), 'Values']},
-        'frameCoverage': {'path': ['AdditionalAttributes', ('Name', 'FULL_FRAME'), 'Values', 0], 'cast': try_parse_frame_coverage},
-        'jointObservation': {'path': ['AdditionalAttributes', ('Name', 'JOINT_OBSERVATION'), 'Values', 0], 'cast': try_parse_bool},
-        'rangeBandwidth': {'path': ['AdditionalAttributes', ('Name', 'RANGE_BANDWIDTH_CONCAT'), 'Values']},
-        'productionConfiguration': {'path': ['AdditionalAttributes', ('Name', 'PRODUCTION_PIPELINE'), 'Values', 0]},
-        'processingLevel': {'path': ['AdditionalAttributes', ('Name', 'PRODUCT_TYPE'), 'Values', 0]},
+        'mainBandPolarization': {
+            'path': ['AdditionalAttributes', ('Name', 'FREQUENCY_A_POLARIZATION'), 'Values']
+        },
+        'sideBandPolarization': {
+            'path': ['AdditionalAttributes', ('Name', 'FREQUENCY_B_POLARIZATION'), 'Values']
+        },
+        'frameCoverage': {
+            'path': ['AdditionalAttributes', ('Name', 'FULL_FRAME'), 'Values', 0],
+            'cast': try_parse_frame_coverage,
+        },
+        'jointObservation': {
+            'path': ['AdditionalAttributes', ('Name', 'JOINT_OBSERVATION'), 'Values', 0],
+            'cast': try_parse_bool,
+        },
+        'rangeBandwidth': {
+            'path': ['AdditionalAttributes', ('Name', 'RANGE_BANDWIDTH_CONCAT'), 'Values']
+        },
+        'productionConfiguration': {
+            'path': ['AdditionalAttributes', ('Name', 'PRODUCTION_PIPELINE'), 'Values', 0]
+        },
+        'processingLevel': {
+            'path': ['AdditionalAttributes', ('Name', 'PRODUCT_TYPE'), 'Values', 0]
+        },
         'bytes': {'path': ['DataGranule', 'ArchiveAndDistributionInformation']},
-        'collectionName': {'path': ["CollectionReference", "ShortName"]},
+        'collectionName': {'path': ['CollectionReference', 'ShortName']},
         'orbitType': {'path': ['AdditionalAttributes', ('Name', 'ORBIT_TYPE'), 'Values', 0]},
     }
-    def __init__(self, args: Dict = {}, session: ASFSession = ASFSession()):
+
+    def __init__(self, args: dict = {}, session: ASFSession = ASFSession()):
         super().__init__(args, session)
         if self.properties.get('processingLevel') is None:
             self.properties.pop('processingLevel', None)
 
         self.properties['additionalUrls'] = self._get_additional_urls()
-        self.properties['browse'] = [url for url in self._get_urls() if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')]
+        self.properties['browse'] = [
+            url
+            for url in self._get_urls()
+            if url.endswith('.png') or url.endswith('.jpg') or url.endswith('.jpeg')
+        ]
         self.properties['s3Urls'] = self._get_s3_uris()
 
         if self.properties.get('groupID') is None:
@@ -50,10 +75,10 @@ class NISARProduct(ASFStackableProduct):
             entry['Name']: {'bytes': entry['SizeInBytes'], 'format': entry['Format']}
             for entry in self.properties['bytes']
         }
-        self.properties["conceptID"] = self.umm_get(self.meta, "collection-concept-id")
+        self.properties['conceptID'] = self.umm_get(self.meta, 'collection-concept-id')
 
     @staticmethod
-    def get_default_baseline_product_type() -> Union[str, None]:
+    def get_default_baseline_product_type() -> str | None:
         """
         Returns the product type to search for when building a baseline stack.
         """
@@ -71,7 +96,7 @@ class NISARProduct(ASFStackableProduct):
         """
         return None
 
-    def get_sort_keys(self) -> Tuple[str, str]:
+    def get_sort_keys(self) -> tuple[str, str]:
         keys = super().get_sort_keys()
 
         if keys[0] == '':
@@ -79,8 +104,7 @@ class NISARProduct(ASFStackableProduct):
 
         return keys
 
-
-    def _get_geometry(self, item: Dict) -> dict:
+    def _get_geometry(self, item: dict) -> dict:
         """Overload for dateline multipolygon parsing.
         # TODO consider implications of moving this to base ASFProduct class in future
         """
@@ -93,8 +117,12 @@ class NISARProduct(ASFStackableProduct):
             if len(polygons) > 1:
                 polygon_shapes = []
                 for polygon in polygons:
-                    coordinates = [[c['Longitude'], c['Latitude']] for c in polygon['Boundary']['Points']]
-                    geometry = self._get_unwrapped({'coordinates': [coordinates], 'type': 'Polygon'})
+                    coordinates = [
+                        [c['Longitude'], c['Latitude']] for c in polygon['Boundary']['Points']
+                    ]
+                    geometry = self._get_unwrapped(
+                        {'coordinates': [coordinates], 'type': 'Polygon'}
+                    )
 
                     polygon_shapes.append(geometry)
 
@@ -103,7 +131,10 @@ class NISARProduct(ASFStackableProduct):
                 if isinstance(geom, MultiPolygon):
                     geom = geom.convex_hull
                 geom, _warn = _counter_clockwise_reorientation(geom)
-                return {'coordinates': [[[x, y] for x, y in geom.exterior.coords]], 'type': 'Polygon'}
+                return {
+                    'coordinates': [[[x, y] for x, y in geom.exterior.coords]],
+                    'type': 'Polygon',
+                }
             else:
                 coordinates = polygons[0]['Boundary']['Points']
                 coordinates = [[c['Longitude'], c['Latitude']] for c in coordinates]
@@ -117,6 +148,7 @@ class NISARProduct(ASFStackableProduct):
         def unwrap_shape(x, y, z=None):
             x = x if x > 0 else x + 360
             return tuple([x, y])
+
         wrapped = shape(geometry)
         if wrapped.bounds[0] < 0 or wrapped.bounds[2] < 0:
             unwrapped = transform(unwrap_shape, wrapped)

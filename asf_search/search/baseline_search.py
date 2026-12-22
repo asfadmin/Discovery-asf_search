@@ -1,15 +1,12 @@
-from typing import Optional, Type
-from asf_search.baseline.stack import get_baseline_from_stack
-from asf_search import ASF_LOGGER
 from copy import copy
 
-from asf_search.search import search, product_search
+from asf_search import ASF_LOGGER, ARIAS1GUNWProduct, ASFProduct
 from asf_search.ASFSearchOptions import ASFSearchOptions
 from asf_search.ASFSearchResults import ASFSearchResults
-from asf_search import ASFProduct, ARIAS1GUNWProduct
-from asf_search.constants import PLATFORM, DATASET
+from asf_search.baseline.stack import get_baseline_from_stack
+from asf_search.constants import DATASET, PLATFORM
 from asf_search.exceptions import ASFSearchError
-
+from asf_search.search import product_search, search
 
 precalc_platforms = [
     PLATFORM.ALOS,
@@ -23,7 +20,7 @@ precalc_platforms = [
 def stack_from_product(
     reference: ASFProduct,
     opts: ASFSearchOptions = None,
-    ASFProductSubclass: Type[ASFProduct] = None,
+    ASFProductSubclass: type[ASFProduct] = None,
 ) -> ASFSearchResults:
     """
     Finds a baseline stack from a reference ASFProduct
@@ -60,14 +57,13 @@ def stack_from_product(
 
     _post_process_stack(stack, warnings, is_complete)
 
-
     return stack
 
 
 def stack_from_id(
     reference_id: str,
-    opts: Optional[ASFSearchOptions] = None,
-    useSubclass: Optional[Type[ASFProduct]] = None,
+    opts: ASFSearchOptions | None = None,
+    useSubclass: type[ASFProduct] | None = None,
 ) -> ASFSearchResults:
     """
     Finds a baseline stack from a reference product ID
@@ -98,7 +94,7 @@ def stack_from_id(
             reference = None
         else:
             reference = reference_results[0]
-        
+
         stack, warnings = get_baseline_from_stack(reference=reference, stack=reference_results)
         _post_process_stack(stack, warnings, reference_results.searchComplete)
 
@@ -116,7 +112,7 @@ def stack_from_id(
     return reference.stack(opts=opts, useSubclass=useSubclass)
 
 
-def _cast_results_to_subclass(stack: ASFSearchResults, ASFProductSubclass: Type[ASFProduct]):
+def _cast_results_to_subclass(stack: ASFSearchResults, ASFProductSubclass: type[ASFProduct]):
     """
     Converts results from default ASFProduct subclasses to custom ones
     """
@@ -124,7 +120,7 @@ def _cast_results_to_subclass(stack: ASFSearchResults, ASFProductSubclass: Type[
         stack[idx] = _cast_to_subclass(product, ASFProductSubclass)
 
 
-def _cast_to_subclass(product: ASFProduct, subclass: Type[ASFProduct]) -> ASFProduct:
+def _cast_to_subclass(product: ASFProduct, subclass: type[ASFProduct]) -> ASFProduct:
     """
     Casts this ASFProduct object as a new object of return type subclass.
 
@@ -154,6 +150,7 @@ def _cast_to_subclass(product: ASFProduct, subclass: Type[ASFProduct]) -> ASFPro
         raise ValueError(f'Unable to use provided subclass {type(subclass)}, \nError Message: {e}')
 
     raise ValueError(f'Expected ASFProduct subclass constructor, got {type(subclass)}')
+
 
 def _post_process_stack(stack: ASFSearchResults, warnings: list, is_complete: bool):
     """Marks whether the search completed gathering results, logs any warnings, and sorts stack by temporal baseline"""

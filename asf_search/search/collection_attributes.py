@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from typing import Optional
-from asf_search.CMR.datasets import collections_by_processing_level
-from asf_search.ASFSession import ASFSession
 
-from asf_search.exceptions import ASFSearchError, CMRError
+from asf_search.ASFSession import ASFSession
+from asf_search.CMR.datasets import collections_by_processing_level
+from asf_search.exceptions import ASFSearchError
 
 
 @dataclass(frozen=True)
@@ -19,9 +18,9 @@ class AdditionalAttribute:
 
 
 def get_searchable_attributes(
-    shortName: Optional[str] = None,
-    conceptID: Optional[str] = None,
-    processingLevel: Optional[str] = None,
+    shortName: str | None = None,
+    conceptID: str | None = None,
+    processingLevel: str | None = None,
     session: ASFSession = ASFSession(),
 ) -> dict[str, AdditionalAttribute]:
     """Using a provided processingLevel, collection shortName, or conceptID query CMR's `/collections` endpoint and
@@ -37,41 +36,41 @@ def get_searchable_attributes(
     method = None
 
     if shortName is not None:
-        method = {"type": "shortName", "value": shortName}
-        query_data = [("shortName", shortName)]
+        method = {'type': 'shortName', 'value': shortName}
+        query_data = [('shortName', shortName)]
     elif conceptID is not None:
-        query_data = [("concept-id", conceptID)]
-        method = {"type": "conceptID", "value": conceptID}
+        query_data = [('concept-id', conceptID)]
+        method = {'type': 'conceptID', 'value': conceptID}
     elif processingLevel is not None:
-        method = {"type": "processingLevel", "value": processingLevel}
+        method = {'type': 'processingLevel', 'value': processingLevel}
         query_data = _get_short_names_for_processing_level(processingLevel)
     else:
         raise ValueError(
-            "Error: `get_collection_searchable_attributes()` expects `shortName`, `conceptID`, or `processingLevel`"
+            'Error: `get_collection_searchable_attributes()` expects `shortName`, `conceptID`, or `processingLevel`'
         )
 
     cmr_response = _query_cmr(session=session, query_data=query_data, method=method)
 
-    if "errors" in cmr_response:
+    if 'errors' in cmr_response:
         raise ValueError(
-            f"CMR responded with an error. Original error(s): {' '.join(cmr_response['errors'])}"
+            f'CMR responded with an error. Original error(s): {" ".join(cmr_response["errors"])}'
         )
-    if len(cmr_response["items"]) == 0:
+    if len(cmr_response['items']) == 0:
         raise ValueError(
             f'Error: no collections found in CMR for given parameter `{method["type"]}`: "{method["value"]}" '
         )
 
     additionalAttributes = {}
 
-    for entry in cmr_response["items"]:
-        umm = entry["umm"]
-        attributes = umm.get("AdditionalAttributes")
+    for entry in cmr_response['items']:
+        umm = entry['umm']
+        attributes = umm.get('AdditionalAttributes')
         if attributes is not None:
             for attribute in attributes:
-                additionalAttributes[attribute.get("Name")] = AdditionalAttribute(
-                    name=attribute.get("Name"),
-                    description=attribute.get("Description"),
-                    data_type=attribute.get("DataType"),
+                additionalAttributes[attribute.get('Name')] = AdditionalAttribute(
+                    name=attribute.get('Name'),
+                    description=attribute.get('Description'),
+                    data_type=attribute.get('DataType'),
                 )
 
     return additionalAttributes
@@ -83,11 +82,11 @@ def _get_short_names_for_processing_level(processing_level: str):
         raise ValueError(
             f'asf-search is missing short name aliases for processing level "{processing_level}". Please use `shortName` or `conceptID'
         )
-    return [("shortName", collection) for collection in collections]
+    return [('shortName', collection) for collection in collections]
 
 
 def _query_cmr(session: ASFSession, query_data: list[tuple[str, str]], method: dict) -> dict:
-    url = "https://cmr.earthdata.nasa.gov/search/collections.umm_json"
+    url = 'https://cmr.earthdata.nasa.gov/search/collections.umm_json'
 
     response = session.post(url=url, data=query_data)
 
@@ -95,5 +94,5 @@ def _query_cmr(session: ASFSession, query_data: list[tuple[str, str]], method: d
         return response.json()
     except Exception as exc:
         raise ASFSearchError(
-            f'Failed to find collection attributes for {method["type"]} "{method["value"]}". original exception: {str(exc)}'
+            f'Failed to find collection attributes for {method["type"]} "{method["value"]}". original exception: {exc!s}'
         )

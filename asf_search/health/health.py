@@ -1,11 +1,11 @@
-from typing import Dict
-import requests
 import json
+
+import requests
 
 import asf_search.constants
 
 
-def health(host: str = None) -> Dict:
+def health(host: str = None) -> dict:
     """
     Checks basic connectivity to and health of the ASF SearchAPI.
 

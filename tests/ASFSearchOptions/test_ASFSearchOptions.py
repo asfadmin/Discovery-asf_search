@@ -48,33 +48,33 @@ def run_test_ASFSearchOptions(**kwargs):
     try:
         options_obj = ASFSearchOptions(**test_info)
     except (KeyError, ValueError) as e:
-        assert (
-            type(e).__name__ == exception
-        ), f"ERROR: Didn't expect exception {type(e).__name__} to occur."
+        assert type(e).__name__ == exception, (
+            f"ERROR: Didn't expect exception {type(e).__name__} to occur."
+        )
         return
     else:
-        assert (
-            exception is None
-        ), f'ERROR: Expected exception {exception}, but SearchOptions never threw.'
+        assert exception is None, (
+            f'ERROR: Expected exception {exception}, but SearchOptions never threw.'
+        )
 
     for key, val in expect_output.items():
-        assert (
-            getattr(options_obj, key) == val
-        ), f"ERROR: options object param '{key}' should have value '{val}'. Got '{getattr(options_obj, key)}'."
+        assert getattr(options_obj, key) == val, (
+            f"ERROR: options object param '{key}' should have value '{val}'. Got '{getattr(options_obj, key)}'."
+        )
 
     # test ASFSearchOptions.reset_search()
     options_obj.reset_search()
 
-    assert (
-        len([val for key, val in dict(options_obj).items() if key not in config.keys()]) == 0
-    ), 'ERROR: ASFSearchOptions.reset() did not clear all non-default searchable params'
+    assert len([val for key, val in dict(options_obj).items() if key not in config.keys()]) == 0, (
+        'ERROR: ASFSearchOptions.reset() did not clear all non-default searchable params'
+    )
 
     for key, value in config.items():
         if test_info.get(key) is not None:
-            assert (
-                getattr(options_obj, key) == test_info[key]
-            ), f"ERROR: User defined value '{test_info[key]}' for default param '{key}', but value was lost after ASFSearchOptions.reset()"
+            assert getattr(options_obj, key) == test_info[key], (
+                f"ERROR: User defined value '{test_info[key]}' for default param '{key}', but value was lost after ASFSearchOptions.reset()"
+            )
         else:
-            assert (
-                getattr(options_obj, key) == value
-            ), f"ERROR: default param '{key}' left default by user changed, should have value '{val}'. Got '{getattr(options_obj, key)}'."
+            assert getattr(options_obj, key) == value, (
+                f"ERROR: default param '{key}' left default by user changed, should have value '{val}'. Got '{getattr(options_obj, key)}'."
+            )
