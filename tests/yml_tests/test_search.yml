@@ -142,6 +142,11 @@ tests:
       parameters: {}
       status_code: 500
       report: "Server Error: This is a Test Error"
+  - test-ASFSearch-search-error 502-Error non-JSON body:
+      parameters: {}
+      status_code: 502
+      report: "502 Bad Gateway"
+      body: "<html><body><h1>502 Bad Gateway</h1></body></html>"
   - test-ASFSearch-search-error 500-Error non-empty-results:
       parameters:
         platform: Sentinel-1

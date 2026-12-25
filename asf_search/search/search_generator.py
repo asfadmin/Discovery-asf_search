@@ -379,7 +379,7 @@ def get_page(session: ASFSession, url: str, translated_opts: List) -> Response:
         response = session.post(url=url, data=translated_opts, timeout=CMR_TIMEOUT)
         response.raise_for_status()
     except HTTPError as exc:
-        error_message = f"HTTP {response.status_code}: {response.json()['errors']}"
+        error_message = f"HTTP {response.status_code}: {_get_error_text(response)}"
         if 400 <= response.status_code <= 499:
             raise ASFSearch4xxError(error_message) from exc
         if 500 <= response.status_code <= 599:
@@ -391,6 +391,14 @@ def get_page(session: ASFSession, url: str, translated_opts: List) -> Response:
 
     ASF_LOGGER.info(f"Query Time Elapsed {time.time() - perf}")
     return response
+
+
+def _get_error_text(response: Response) -> str:
+    """CMR reports errors as JSON, but gateways in front of it may reply with HTML or an empty body"""
+    try:
+        return str(response.json()["errors"])
+    except (ValueError, KeyError, TypeError):
+        return response.text or response.reason or "no error message provided"
 
 
 def preprocess_opts(opts: ASFSearchOptions):
