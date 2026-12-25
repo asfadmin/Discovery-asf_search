@@ -9,7 +9,7 @@ from asf_search.ASFSearchOptions.validator_map import validator_map
 from asf_search.CMR.subquery import build_subqueries
 from asf_search.CMR.translate import try_parse_date
 from asf_search.constants import INTERNAL
-from asf_search.exceptions import ASFSearchError
+from asf_search.exceptions import ASFSearch4xxError, ASFSearch5xxError, ASFSearchError
 from asf_search.search import search, granule_search, product_search
 from asf_search.ASFSearchResults import ASFSearchResults
 from asf_search.CMR import dataset_collections
@@ -100,18 +100,23 @@ def run_test_search_with_session(search_parameters, answer):
             assert response.searchOptions.session is session
 
 
-def run_test_search_http_error(search_parameters, status_code: Number, report: str):
+def run_test_search_http_error(
+    search_parameters, status_code: Number, report: str, body: str = None
+):
     if not len(search_parameters.keys()):
+        # Gateways in front of CMR can reply with a body that isn't JSON
+        content = {"json": {"errors": {"report": report}}} if body is None else {"text": body}
+        expected_error = ASFSearch4xxError if status_code < 500 else ASFSearch5xxError
         with requests_mock.Mocker() as m:
             m.register_uri(
                 "POST",
                 f"https://{INTERNAL.CMR_HOST}{INTERNAL.CMR_GRANULE_PATH}",
                 status_code=status_code,
-                json={"errors": {"report": report}},
+                **content,
             )
             m.register_uri("POST", "https://search-error-report.asf.alaska.edu/", real_http=True)
             searchOptions = ASFSearchOptions(**search_parameters)
-            with raises(ASFSearchError):
+            with raises(expected_error, match=report):
                 search(opts=searchOptions)
             return
 

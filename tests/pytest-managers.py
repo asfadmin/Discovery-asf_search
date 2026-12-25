@@ -341,7 +341,7 @@ def test_ASFSearch_Search_Error(**args) -> None:
     report = test_info["report"]
     error_code = test_info["status_code"]
 
-    run_test_search_http_error(parameters, error_code, report)
+    run_test_search_http_error(parameters, error_code, report, test_info.get("body"))
 
 
 def test_wkt_validation_Invalid_WKT_Error(**args) -> None:
